@@ -12,9 +12,10 @@ import {
 import type { NextPage } from "next";
 import { Layout } from "../src/components/layout";
 import { Formik, Form, Field } from "formik";
+import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 import * as Yup from "yup";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { BASE_URL } from "../src/config";
 import { SEO } from "../src/components/seo";
 import {
@@ -23,14 +24,29 @@ import {
   personSchema,
   websiteSchema,
 } from "../src/utils/jsonld";
+import { LINK_ERROR_MESSAGE, containsLink } from "../src/utils/spam";
+
+// Inlined at build time
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
+const FORM_UNAVAILABLE_MESSAGE =
+  "Le formulaire est momentanément indisponible. Veuillez réessayer plus tard.";
+const VERIFICATION_PENDING_MESSAGE =
+  "Veuillez patienter ou terminer la vérification anti-robot ci-dessus, puis renvoyez votre message. Si elle ne s'affiche pas, désactivez votre bloqueur de publicité et rechargez la page.";
+const VERIFICATION_FAILED_MESSAGE =
+  "La vérification anti-robot n'a pas pu se charger. Si vous utilisez un bloqueur de publicité, désactivez-le puis rechargez la page.";
+
+const hasNoLink = (value?: string): boolean => !containsLink(value ?? "");
 
 const FormSchema = Yup.object().shape({
   name: Yup.string()
     .max(50, "Nom trop long")
+    .test("no-link", LINK_ERROR_MESSAGE, hasNoLink)
     .required("Veuillez entrer votre nom"),
   message: Yup.string()
     .min(10, "Message trop court!")
     .max(50000, "Message trop long")
+    .test("no-link", LINK_ERROR_MESSAGE, hasNoLink)
     .required("Veuillez entrer votre message"),
   email: Yup.string()
     .email("Email non valide")
@@ -53,18 +69,46 @@ enum Status {
 const Page: NextPage = () => {
   const initialValues: FormValues = { name: "", email: "", message: "", website: "" };
   const [status, setStatus] = useState<Status>(Status.IDLE);
+  // Message returned by the API, null when there is none to show
+  const [apiError, setApiError] = useState<string | null>(null);
+  const [verificationMessage, setVerificationMessage] = useState<string | null>(
+    TURNSTILE_SITE_KEY ? null : FORM_UNAVAILABLE_MESSAGE
+  );
+  const turnstileRef = useRef<TurnstileInstance>(null);
+  const turnstileToken = useRef<string | null>(null);
   const toast = useToast();
+
+  const onVerificationSuccess = (token: string): void => {
+    turnstileToken.current = token;
+    setVerificationMessage(null);
+  };
+
+  const onVerificationError = (): void => {
+    turnstileToken.current = null;
+    setVerificationMessage(VERIFICATION_FAILED_MESSAGE);
+  };
 
   const onSubmit = async (values: FormValues, actions: any): Promise<void> => {
     setStatus(Status.IDLE);
+    setApiError(null);
 
+    if (!turnstileToken.current) {
+      // Keep a more specific message if there is already one
+      setVerificationMessage((current) => current ?? VERIFICATION_PENDING_MESSAGE);
+      return;
+    }
+
+    let errorMessage: string | null = null;
     try {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
-        body: JSON.stringify(values),
+        body: JSON.stringify({
+          ...values,
+          turnstileToken: turnstileToken.current,
+        }),
       });
 
       if (response.ok) {
@@ -79,19 +123,29 @@ const Page: NextPage = () => {
         });
         actions.resetForm();
       } else {
+        const data = await response.json().catch(() => null);
+        if (typeof data?.message === "string") {
+          errorMessage = data.message;
+        }
         throw new Error("Erreur d'envoi");
       }
     } catch (error) {
       setStatus(Status.ERROR);
+      setApiError(errorMessage);
       toast({
         title: "Erreur",
-        description: "Une erreur est survenue lors de l'envoi. Veuillez réessayer.",
+        description:
+          errorMessage ??
+          "Une erreur est survenue lors de l'envoi. Veuillez réessayer.",
         status: "error",
         duration: 5000,
         isClosable: true,
         position: "top",
       });
     } finally {
+      // A token can only be used once
+      turnstileToken.current = null;
+      turnstileRef.current?.reset();
       actions.setSubmitting(false);
     }
   };
@@ -210,6 +264,27 @@ const Page: NextPage = () => {
                   </Box>
                 )}
               </Field>
+              {TURNSTILE_SITE_KEY && (
+                <Box mt={8}>
+                  <Turnstile
+                    ref={turnstileRef}
+                    siteKey={TURNSTILE_SITE_KEY}
+                    options={{ language: "fr", theme: "light", size: "flexible" }}
+                    scriptOptions={{ onError: onVerificationError }}
+                    onSuccess={onVerificationSuccess}
+                    onError={onVerificationError}
+                    onUnsupported={onVerificationError}
+                    onExpire={() => {
+                      turnstileToken.current = null;
+                    }}
+                  />
+                </Box>
+              )}
+              {verificationMessage && (
+                <Text mt={4} color="red.600" fontWeight="600" role="alert">
+                  {verificationMessage}
+                </Text>
+              )}
               <Button
                 mt={8}
                 isLoading={props.isSubmitting}
@@ -229,9 +304,9 @@ const Page: NextPage = () => {
               )}
               {status === Status.ERROR && (
                 <Box mt={4}>
-                  <Text color="red.600" fontWeight="600">
-                    Une erreur est survenue lors de l&apos;envoi de votre
-                    message, veuillez réessayer plus tard.
+                  <Text color="red.600" fontWeight="600" role="alert">
+                    {apiError ??
+                      "Une erreur est survenue lors de l'envoi de votre message, veuillez réessayer plus tard."}
                   </Text>
                 </Box>
               )}
