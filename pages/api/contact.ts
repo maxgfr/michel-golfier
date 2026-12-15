@@ -1,5 +1,11 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import { MailService } from "../../src/services/mail";
+import { verifyTurnstileToken } from "../../src/services/turnstile";
+import {
+  LINK_ERROR_MESSAGE,
+  containsLink,
+  looksLikeSpam,
+} from "../../src/utils/spam";
 import { z } from "zod";
 
 type Data = {
@@ -24,29 +30,13 @@ function isRateLimited(ip: string): boolean {
   return record.count > RATE_LIMIT_MAX;
 }
 
-// Détection de spam : caractères aléatoires sans espaces ni sens
-function looksLikeSpam(text: string): boolean {
-  // Si le texte contient trop de majuscules aléatoires mélangées
-  const randomPattern = /^[A-Za-z]{25,}$/;
-  if (randomPattern.test(text.trim())) {
-    return true;
-  }
-  
-  // Ratio majuscules/minuscules anormal (alternance fréquente)
-  const upperLowerAlternations = (text.match(/[a-z][A-Z]|[A-Z][a-z]/g) || []).length;
-  if (text.length > 10 && upperLowerAlternations > text.length * 0.3) {
-    return true;
-  }
-  
-  return false;
-}
-
 const ContactBody = z.object({
   name: z.string().min(1).max(50),
   email: z.string().email(),
   message: z.string().min(10).max(50000),
   // Honeypot : ce champ doit rester vide (les bots le remplissent)
   website: z.string().optional(),
+  turnstileToken: z.string().max(2048).optional(),
 });
 
 export type ContactBody = z.infer<typeof ContactBody>;
@@ -83,6 +73,29 @@ export default async function handler(
       if (looksLikeSpam(body.name) || looksLikeSpam(body.message)) {
         res.status(400).json({
           message: "Votre message semble invalide. Veuillez réessayer.",
+        });
+        return;
+      }
+      
+      if (containsLink(body.name) || containsLink(body.message)) {
+        res.status(400).json({ message: LINK_ERROR_MESSAGE });
+        return;
+      }
+      
+      // Human verification comes last because a token can only be used once
+      const verification = body.turnstileToken
+        ? await verifyTurnstileToken(body.turnstileToken, ip)
+        : "rejected";
+      if (verification === "unavailable") {
+        res.status(503).json({
+          message:
+            "La vérification anti-robot est momentanément indisponible. Veuillez réessayer plus tard.",
+        });
+        return;
+      }
+      if (verification !== "valid") {
+        res.status(400).json({
+          message: "La vérification anti-robot a échoué. Veuillez réessayer.",
         });
         return;
       }
