@@ -37,8 +37,6 @@ type Props = {
   onPageChange: (page: number) => void;
 };
 
-const TYPING_PAUSE_MS = 400;
-
 // Large enough to read a whole page on a computer, and a line of it on a phone
 const zoomWidth = () => (window.innerWidth < 700 ? 760 : 1000);
 
@@ -53,38 +51,28 @@ function PageNumberInput({
 }): ReactElement {
   // What is being typed, null when the field simply follows the reader
   const [draft, setDraft] = useState<string | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  useEffect(() => () => clearTimeout(timer.current), []);
-
-  const commit = (value: string) => {
-    clearTimeout(timer.current);
-    const page = parseInt(value, 10);
+  // Only a finished entry opens a page: "120" goes through 1 and 12
+  const commit = () => {
+    const page = parseInt(draft ?? "", 10);
     if (page >= 1 && page <= numPages && page !== pageNumber) onChange(page);
+    setDraft(null);
   };
 
   return (
     <input
       type="number"
       inputMode="numeric"
+      enterKeyHint="go"
       value={draft ?? pageNumber}
       min={1}
       max={numPages}
       aria-label="Numéro de page"
-      onChange={(event) => {
-        const { value } = event.target;
-        setDraft(value);
-        // "120" must not open pages 1 and 12 on the way
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => commit(value), TYPING_PAUSE_MS);
-      }}
+      onChange={(event) => setDraft(event.target.value)}
       onKeyDown={(event) => {
-        if (event.key === "Enter") commit(event.currentTarget.value);
+        if (event.key === "Enter") commit();
       }}
-      onBlur={(event) => {
-        commit(event.currentTarget.value);
-        setDraft(null);
-      }}
+      onBlur={commit}
     />
   );
 }
