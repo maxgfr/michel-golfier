@@ -34,7 +34,7 @@ const ContactBody = z.object({
   name: z.string().min(1).max(50),
   email: z.string().email(),
   message: z.string().min(10).max(50000),
-  // Honeypot : ce champ doit rester vide (les bots le remplissent)
+  // Honeypot: stays empty for people, robots fill it in
   website: z.string().optional(),
   turnstileToken: z.string().max(2048).optional(),
 });
@@ -62,15 +62,9 @@ export default async function handler(
       
       const body = ContactBody.parse(req.body);
       
-      // Honeypot : si le champ website est rempli, c'est un bot
-      if (body.website && body.website.length > 0) {
-        // On renvoie un succès pour ne pas alerter le bot
-        res.status(201).json({ message: "Le message a été envoyé avec succès." });
-        return;
-      }
-      
-      // Détection de spam
-      if (looksLikeSpam(body.name) || looksLikeSpam(body.message)) {
+      // Honeypot and spam detection. Autofill tools can fill the honeypot too, so the
+      // refusal is told: a success would make a real message disappear.
+      if (body.website || looksLikeSpam(body.name) || looksLikeSpam(body.message)) {
         res.status(400).json({
           message: "Votre message semble invalide. Veuillez réessayer.",
         });

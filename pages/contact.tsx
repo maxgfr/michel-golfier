@@ -175,6 +175,8 @@ const Page: NextPage = () => {
       }
     } catch (error) {
       setStatus(Status.ERROR);
+      // Filled by an autofill tool, it would have every new attempt refused
+      actions.setFieldValue("website", "", false);
       setApiError(errorMessage);
       setToast({
         title: "Erreur",
