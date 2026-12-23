@@ -143,11 +143,35 @@ button:disabled {
   font-style: italic;
 }
 
+/* First stop of the keyboard, out of sight for everyone else. */
+.skip-link {
+  position: absolute;
+  z-index: 10;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--rubric);
+}
+
+.skip-link:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
 .shell {
   width: 100%;
   max-width: 78rem;
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+.main:focus {
+  outline: none;
 }
 
 .main {

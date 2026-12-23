@@ -9,6 +9,9 @@ import { italic, roman } from "../src/fonts";
 function MyApp({ Component, pageProps }: AppProps) {
   return (
     <div className={`${roman.variable} ${italic.variable} site`}>
+      <a href="#contenu" className="skip-link">
+        Aller au contenu
+      </a>
       <Header
         links={[
           { href: "/#ouvrages", label: "Mes ouvrages" },

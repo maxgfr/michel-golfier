@@ -54,10 +54,10 @@ export function Press({ images }: { images: BookImage[] }): ReactElement {
       <ul
         ref={strip}
         className={styles.strip}
-        aria-label="Carousel d'images de presse"
+        aria-label="Coupures de presse"
         data-own-arrows
       >
-        {images.map((image) => (
+        {images.map((image, index) => (
           <li
             key={image.source}
             className={styles.item}
@@ -72,7 +72,11 @@ export function Press({ images }: { images: BookImage[] }): ReactElement {
             <a href={image.source}>
               <Image
                 src={image.source}
-                alt={image.alt}
+                alt={
+                  images.length > 1
+                    ? `${image.alt} Coupure ${index + 1} sur ${images.length}.`
+                    : image.alt
+                }
                 width={image.width}
                 height={image.height}
                 sizes="(min-width: 54rem) 760px, 88vw"

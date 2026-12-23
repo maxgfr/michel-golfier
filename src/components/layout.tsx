@@ -3,5 +3,9 @@ type Props = {
 };
 
 export function Layout({ children }: Props): React.JSX.Element {
-  return <main className="shell main">{children}</main>;
+  return (
+    <main id="contenu" className="shell main" tabIndex={-1}>
+      {children}
+    </main>
+  );
 }

@@ -31,16 +31,16 @@ const hasNoLink = (value?: string): boolean => !containsLink(value ?? "");
 
 const FormSchema = Yup.object().shape({
   name: Yup.string()
-    .max(50, "Nom trop long")
+    .max(50, "Nom trop long : 50 caractères au maximum")
     .test("no-link", LINK_ERROR_MESSAGE, hasNoLink)
     .required("Veuillez entrer votre nom"),
   message: Yup.string()
-    .min(10, "Message trop court!")
-    .max(50000, "Message trop long")
+    .min(10, "Message trop court : 10 caractères au minimum")
+    .max(50000, "Message trop long : 50 000 caractères au maximum")
     .test("no-link", LINK_ERROR_MESSAGE, hasNoLink)
     .required("Veuillez entrer votre message"),
   email: Yup.string()
-    .email("Email non valide")
+    .email("Email non valide, exemple : nom@exemple.fr")
     .required("Veuillez compléter votre email"),
 });
 
