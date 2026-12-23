@@ -4,7 +4,7 @@ import { Formik, type FormikHelpers, type FormikProps } from "formik";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 import * as Yup from "yup";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { Toast, type ToastMessage } from "../src/components/toast";
 import { BASE_URL } from "../src/config";
 import { SEO } from "../src/components/seo";
@@ -99,6 +99,8 @@ function TextField({ field, form }: FieldProps) {
   );
 }
 
+const neverChanges = () => () => {};
+
 enum Status {
   SUCCESS,
   ERROR,
@@ -115,6 +117,8 @@ const Page: NextPage = () => {
   );
   const turnstileRef = useRef<TurnstileInstance>(null);
   const turnstileToken = useRef<string | null>(null);
+  // False in the page sent by the server, true once the scripts handle the form
+  const isReady = useSyncExternalStore(neverChanges, () => true, () => false);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const onVerificationSuccess = (token: string): void => {
@@ -225,6 +229,8 @@ const Page: NextPage = () => {
             {(form) => (
               <form
                 className={styles.form}
+                // Never the default: it would write the message in the address
+                method="post"
                 noValidate
                 onSubmit={async (event) => {
                   event.preventDefault();
@@ -274,7 +280,7 @@ const Page: NextPage = () => {
                 <button
                   type="submit"
                   className={`button ${styles.send}`}
-                  disabled={form.isSubmitting}
+                  disabled={!isReady || form.isSubmitting}
                 >
                   Envoyer mon message
                 </button>
