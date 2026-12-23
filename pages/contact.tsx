@@ -77,6 +77,8 @@ function TextField({ field, form }: FieldProps) {
     ...attributes,
     id: name,
     className: styles.input,
+    // What is typed while the message leaves would be erased with it
+    readOnly: form.isSubmitting,
     "aria-required": true,
     "aria-invalid": error ? true : undefined,
     "aria-describedby": error ? `${name}-error` : undefined,
