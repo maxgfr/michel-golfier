@@ -34,6 +34,8 @@ export class MailService {
     await this.transporter.sendMail({
       from: process.env.FROM_EMAIL,
       to: process.env.TO_EMAIL,
+      // Answering the message answers its author
+      replyTo: body.email,
       subject,
       text: removeHtmlTags(html),
       html,

@@ -19,8 +19,9 @@ export const generateMailTemplate = (
       <strong>Email:</strong> ${safeEmail}
     </p>
     <p>
-      <strong>Message:</strong> ${safeMessage}
+      <strong>Message:</strong>
     </p>
+    <p style="white-space: pre-wrap">${safeMessage}</p>
   `;
 };
 

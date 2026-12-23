@@ -60,7 +60,16 @@ export default async function handler(
         return;
       }
       
-      const body = ContactBody.parse(req.body);
+      const parsed = ContactBody.safeParse(req.body);
+      if (!parsed.success) {
+        res.status(400).json({
+          message:
+            "Votre message est incomplet. Veuillez vérifier votre nom, votre email et votre message.",
+        });
+        return;
+      }
+      const body = parsed.data;
+
       
       // Honeypot and spam detection. Autofill tools can fill the honeypot too, so the
       // refusal is told: a success would make a real message disappear.
@@ -102,6 +111,7 @@ export default async function handler(
       });
     }
   } else {
-    res.status(404).json({ message: `Cette page n'existe pas.` });
+    res.setHeader("Allow", "POST");
+    res.status(405).json({ message: `Méthode non autorisée.` });
   }
 }
