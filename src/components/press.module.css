@@ -1,0 +1,53 @@
+.press {
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  margin-bottom: 1.25rem;
+}
+
+.buttons {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.strip {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 1.5rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-behavior: smooth;
+  padding: 4px 4px 1rem;
+}
+
+.item {
+  flex: none;
+  width: min(88%, 47.5rem, 42rem * var(--ratio));
+  scroll-snap-align: start;
+}
+
+.item a {
+  display: block;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+
+.item a:hover {
+  border-color: var(--ink);
+}
+
+.item a:focus-visible {
+  outline-offset: 0;
+}
+
+.item img {
+  width: 100%;
+  height: auto;
+}

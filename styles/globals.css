@@ -1,16 +1,248 @@
-html,
-body {
-  padding: 0;
-  margin: 0;
-  height: 100%;
+/* Same paper as the web manifest, the icons and the sharing image. */
+:root {
+  --paper: #fefcf8;
+  --tint: #f6f0e4;
+  --line: #ddd2c0;
+  --control: #857560;
+  --ink-soft: #5f5142;
+  --ink: #241b14;
+  /* Red of the second ink of old title pages, for links and actions only. */
+  --rubric: #8e1d1f;
+  --rubric-dark: #651113;
+  --measure: 38rem;
 }
 
-/* Smooth scroll behavior */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
 html {
-  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  background: var(--paper);
 }
 
-/* Respect user's motion preferences */
+/* The page behind an open dialog must not scroll. */
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+}
+
+.site {
+  font-family: var(--font-roman), Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: var(--ink);
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-wrap: break-word;
+}
+
+@media (min-width: 40rem) {
+  .site {
+    font-size: 1.1875rem;
+  }
+}
+
+h1,
+h2,
+h3,
+p,
+figure,
+blockquote,
+ul {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+h1 {
+  font-size: clamp(2rem, 1.4rem + 2.4vw, 3rem);
+  letter-spacing: -0.01em;
+}
+
+h2 {
+  font-size: 1.625rem;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+p + p {
+  margin-top: 0.9em;
+}
+
+em {
+  font-family: var(--font-italic), Georgia, serif;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: var(--rubric);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--rubric-dark);
+  text-decoration-thickness: 2px;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+:focus-visible {
+  outline: 3px solid var(--rubric);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: #ecd9b6;
+  color: var(--ink);
+}
+
+/* Titles of works are set in italic, as French typography asks. */
+.work-title {
+  font-family: var(--font-italic), Georgia, serif;
+  font-weight: 400;
+  font-style: italic;
+}
+
+.shell {
+  width: 100%;
+  max-width: 78rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
+}
+
+.main {
+  flex: 1;
+  padding-block: clamp(2rem, 5vw, 4rem) clamp(3rem, 8vw, 6rem);
+}
+
+/* Title column on the left, reading column on the right. */
+.split {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.split > * {
+  min-width: 0;
+}
+
+.lede {
+  color: var(--ink-soft);
+  margin-top: 0.75rem;
+}
+
+.prose {
+  max-width: var(--measure);
+}
+
+@media (min-width: 62rem) {
+  .split {
+    grid-template-columns: 20rem minmax(0, 1fr);
+    gap: 5rem;
+  }
+}
+
+/* Only where the whole title column fits on the screen. */
+@media (min-width: 62rem) and (min-height: 46rem) {
+  .split-title {
+    position: sticky;
+    top: 2.5rem;
+    align-self: start;
+  }
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 1.1rem;
+  border: 1px solid var(--rubric);
+  border-radius: 2px;
+  background: var(--rubric);
+  color: #fff;
+  font-weight: 600;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.button:hover {
+  background: var(--rubric-dark);
+  border-color: var(--rubric-dark);
+  color: #fff;
+}
+
+.button:disabled {
+  opacity: 0.6;
+}
+
+.button-quiet {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--control);
+  border-radius: 2px;
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 1rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.button-quiet:hover:not(:disabled) {
+  background: var(--tint);
+  border-color: var(--ink);
+}
+
+.button-quiet:disabled {
+  color: #9b8d7b;
+  border-color: var(--line);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -18,29 +250,6 @@ html {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-/* Better focus for keyboard navigation */
-:focus-visible {
-  outline: 2px solid #8b6f47;
-  outline-offset: 2px;
-}
-
-/* Decorative horizontal rule */
-hr {
-  border: none;
-  border-top: 1px solid #d4c5a9;
-  margin: 2rem auto;
-  width: 60%;
-}
-
-/* Selection color */
-::selection {
-  background-color: #d4c5a9;
-  color: #3d2b1f;
 }
