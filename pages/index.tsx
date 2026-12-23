@@ -84,9 +84,9 @@ const Page: NextPage = () => {
               title={Book2023.title}
               summary={[
                 "Cet ouvrage tire ses origines d'archives notariales sur l’Auvergne des XVIIe, XVIIIe et XIXe siècles, ainsi que de diverses décisions de conseils municipaux du XIXe et début XXe siècle.",
-                "Au cours de ce voyage, plusieurs thèmes sont alors abordés : L’Ancien Régime, la Révolution, l’industrialisation, le travail de la vigne, l’alcool et ses ravages dans la population, l’apprentissage sous l’Ancien Régime, l’enseignement (religieux et laïque), les deux guerres mondiales, la condition de la femme d’hier à aujourd’hui, de sa lente mais progressive indépendance, enfin reconnue comme un Être à part entière, prenant de plus en plus de responsabilité, au sein même de l’encadrement (cadres A dans la fonction publique, cadres supérieures dans le privé, patronnes de start-up, élues parlementaires, mais aussi présentes dans toutes les professions libérales).",
+                "Au cours de ce voyage, plusieurs thèmes sont alors abordés : l’Ancien Régime, la Révolution, l’industrialisation, le travail de la vigne, l’alcool et ses ravages dans la population, l’apprentissage sous l’Ancien Régime, l’enseignement (religieux et laïque), les deux guerres mondiales, la condition de la femme d’hier à aujourd’hui, de sa lente mais progressive indépendance, enfin reconnue comme un Être à part entière, prenant de plus en plus de responsabilité, au sein même de l’encadrement (cadres A dans la fonction publique, cadres supérieures dans le privé, patronnes de start-up, élues parlementaires, mais aussi présentes dans toutes les professions libérales).",
                 <>
-                  Afin d&apos;acquérir un ou plusieurs exemplaires, contactez-moi via le{" "}
+                  Afin d&rsquo;acquérir un ou plusieurs exemplaires, contactez-moi via le{" "}
                   <NextLink href="/contact">formulaire de contact</NextLink>. Je vous
                   répondrai dans les plus brefs délais.
                 </>,
