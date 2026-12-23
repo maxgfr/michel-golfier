@@ -32,7 +32,7 @@ const Page: NextPage = () => {
 				jsonLd={[
 					websiteSchema,
 					{
-						"@type": "WebPage",
+						"@type": "ProfilePage",
 						"@id": `${BASE_URL}/biographie#webpage`,
 						url: `${BASE_URL}/biographie`,
 						name: "Biographie de Michel Golfier, auteur auvergnat",

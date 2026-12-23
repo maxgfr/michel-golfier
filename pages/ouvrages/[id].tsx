@@ -101,12 +101,16 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
         description={book.seoDescription}
         url={`${BASE_URL}/ouvrages/${book.key}`}
         ogType="book"
-        images={[book.cover, ...book.images].map(img => ({
-          url: `${BASE_URL}${img.source}`,
-          alt: img.alt,
-        }))}
+        images={[
+          {
+            url: `${BASE_URL}${book.cover.source}`,
+            alt: `Couverture : ${book.title}`,
+            width: book.cover.width,
+            height: book.cover.height,
+          },
+        ]}
         book={{
-          releaseDate: book.datePublished,
+          releaseDate: book.published,
           isbn: book.isbn,
           tags: book.tags,
         }}
@@ -128,29 +132,19 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
             name: book.title,
             url: `${BASE_URL}/ouvrages/${book.key}`,
             author: { "@id": PERSON_ID },
-            publisher: { "@id": PERSON_ID },
-            bookFormat: "https://schema.org/EBook",
-            datePublished: book.datePublished,
+            ...(book.published ? { datePublished: book.published } : {}),
             description: plainDescription,
             image: `${BASE_URL}${book.cover.source}`,
             inLanguage: "fr",
-            numberOfPages: book.numberOfPages,
             genre: book.genre,
             keywords: book.tags,
             about: book.entities.map(entityToSchema),
             ...(book.isbn ? { isbn: book.isbn } : {}),
-            ...(book.price
-              ? {
-                  offers: {
-                    "@type": "Offer",
-                    availability: "https://schema.org/InStock",
-                    price: book.price,
-                    priceCurrency: "EUR",
-                    seller: { "@id": PERSON_ID },
-                    ...(book.offerUrl ? { url: book.offerUrl } : {}),
-                  },
-                }
-              : {}),
+            encoding: {
+              "@type": "MediaObject",
+              contentUrl: `${BASE_URL}${book.path}`,
+              encodingFormat: "application/pdf",
+            },
           },
           personSchema,
           breadcrumbSchema([
@@ -161,6 +155,12 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
       />
       <Layout>
         <h1 className={`work-title ${styles.title}`}>{frenchTypography(book.title)}</h1>
+        {book.published && (
+          <p className={styles.imprint}>
+            Michel Golfier, {book.published}
+            {book.isbn && <> &middot; ISBN&nbsp;{book.isbn}</>}
+          </p>
+        )}
         <p className={styles.download}>
           <a
             href={book.path}

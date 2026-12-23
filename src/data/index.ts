@@ -8,15 +8,13 @@ export type Book = {
   summary: string;
   additionalInformation: string;
   images: Array<BookImage>;
-  price?: string;
-  numberOfPages: string;
   isbn?: string;
   cover: BookImage;
-  datePublished: string;
+  // Year printed in the book, or in the press for the third one
+  published?: string;
   tags: Array<string>;
   entities: SchemaEntity[];
   genre: string[];
-  offerUrl?: string;
 };
 
 export type BookImage = {
@@ -64,14 +62,13 @@ export const Book1992: Book = {
       height: 1395,
     },
   ],
-  numberOfPages: "134",
   cover: {
     source: `/img/livre1.jpg`,
     alt: "Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers",
     width: 480,
     height: 718,
   },
-  datePublished: "1991-12-01",
+  published: "1991",
   tags: [
     "Histoire",
     "Neschers",
@@ -128,14 +125,13 @@ export const Book1998: Book = {
       height: 1872,
     },
   ],
-  numberOfPages: "311",
   cover: {
     source: `/img/livre2.jpg`,
     alt: "Jean-Baptiste Croizet, curé de Neschers et paléontologue",
     width: 480,
     height: 707,
   },
-  datePublished: "1998-09-01",
+  published: "1998",
   tags: [
     "Sciences",
     "Histoire",
@@ -174,8 +170,6 @@ export const Book2017: Book = {
       height: 741,
     },
   ],
-  price: "20.00",
-  numberOfPages: "246",
   isbn: "979-10-699-1354-7",
   cover: {
     source: `/img/livre3.jpg`,
@@ -183,7 +177,7 @@ export const Book2017: Book = {
     width: 1293,
     height: 1830,
   },
-  datePublished: "2017-12-01",
+  published: "2017",
   tags: [
     "Quelques notes prises au fil du temps sur Plauzat et ses villages voisins",
     "Plauzat",
@@ -199,7 +193,6 @@ export const Book2017: Book = {
     { type: "Thing", name: "Histoire de France" },
   ],
   genre: ["Histoire"],
-  offerUrl: "https://www.amazon.fr/dp/B0CL5JG19D",
 };
 
 /**
