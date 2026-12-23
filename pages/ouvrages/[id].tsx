@@ -25,11 +25,20 @@ import readerStyles from "../../src/components/pdf.module.css";
 const BookReader = dynamic(() => import("../../src/components/pdf"), {
   ssr: false,
   // Same box as the page of the book, so that nothing moves when it arrives
-  loading: () => (
+  loading: ({ error, retry }) => (
     <div className={readerStyles.sheet} data-empty>
-      <p className={readerStyles.waiting}>
-        <span>Chargement du lecteur&hellip;</span>
-      </p>
+      {error ? (
+        <div className={readerStyles.failed} role="alert">
+          <p>Impossible de charger le PDF.</p>
+          <button type="button" className="button-quiet" onClick={retry}>
+            R&eacute;essayer
+          </button>
+        </div>
+      ) : (
+        <p className={readerStyles.waiting}>
+          <span>Chargement du lecteur&hellip;</span>
+        </p>
+      )}
     </div>
   ),
 });

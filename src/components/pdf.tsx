@@ -25,6 +25,10 @@ const PDF_OPTIONS = {
   rangeChunkSize: 32 * 1024,
 };
 
+type PdfOptions = typeof PDF_OPTIONS & {
+  worker: InstanceType<typeof pdfjs.PDFWorker>;
+};
+
 type LoadedPdf = Parameters<
   NonNullable<React.ComponentProps<typeof Document>["onLoadSuccess"]>
 >[0];
@@ -86,17 +90,57 @@ const BookReader = ({
 }: Props) => {
   const [width, setWidth] = useState(0);
   const [renderedPage, setRenderedPage] = useState(0);
+  const [hasFailed, setHasFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [options, setOptions] = useState<PdfOptions | null>(null);
   const [isZoomed, setIsZoomed] = useState(false);
   const readerRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const zoomRef = useRef<HTMLDivElement>(null);
   const pdfRef = useRef<LoadedPdf>(null);
   const hasTurnedPage = useRef(false);
+  // PDF.js never asks again for a part of the file it failed to get: a page that
+  // needs it would wait for ever, so the file has to be opened anew.
+  const isBroken = useRef(false);
+  const isWaiting = useRef(true);
+
+  useEffect(() => {
+    isWaiting.current = renderedPage !== pageNumber;
+  }, [renderedPage, pageNumber]);
+
+  // After a failure PDF.js does not stop the worker it started itself, and every
+  // new attempt would leave one more behind: each opening has its own, stopped here.
+  useEffect(() => {
+    const worker = new pdfjs.PDFWorker();
+    worker.promise.then(
+      () => {
+        if (!worker.destroyed) setOptions({ ...PDF_OPTIONS, worker });
+      },
+      () => {
+        if (!worker.destroyed) setHasFailed(true);
+      }
+    );
+    return () => worker.destroy();
+  }, [attempt]);
+
+  const reopen = useCallback(() => {
+    isBroken.current = false;
+    pdfRef.current = null;
+    setOptions(null);
+    setHasFailed(false);
+    setAttempt((count) => count + 1);
+  }, []);
+
+  const onFailure = () => {
+    isBroken.current = true;
+    if (isWaiting.current) setHasFailed(true);
+  };
 
   const changePage = useCallback(
     (page: number) => {
       if (page < 1 || page > numPages) return;
       hasTurnedPage.current = true;
+      if (isBroken.current) reopen();
       onPageChange(page);
       // Start each page from its top, here as in the enlarged view
       zoomRef.current?.scrollTo({ top: 0 });
@@ -105,7 +149,7 @@ const BookReader = ({
         reader.scrollIntoView({ block: "start" });
       }
     },
-    [numPages, onPageChange]
+    [numPages, onPageChange, reopen]
   );
 
   const goBack = () => changePage(pageNumber - 1);
@@ -160,23 +204,29 @@ const BookReader = ({
   // Someone who turns the pages gets the next one ready while reading this one
   const onPageRendered = () => {
     setRenderedPage(pageNumber);
+    setHasFailed(false);
+    const pdf = pdfRef.current;
     if (!hasTurnedPage.current || pageNumber >= numPages) return;
-    pdfRef.current
+    pdf
       ?.getPage(pageNumber + 1)
       .then((page) => page.getOperatorList().then(() => page.cleanup()))
       .catch(() => {
-        // Only a head start: the page is loaded again when it is opened
+        // Silent, unless the reader is already waiting for this page
+        if (pdfRef.current === pdf) onFailure();
       });
   };
 
   const failure = (
-    <div className={styles.failed}>
+    <div className={styles.failed} role="alert">
       <p>Impossible de charger le PDF.</p>
       <p>
         <a href={path} target="_blank" rel="noopener noreferrer">
           Télécharger le fichier directement
         </a>
       </p>
+      <button type="button" className="button-quiet" onClick={reopen}>
+        Réessayer
+      </button>
     </div>
   );
   const waiting = (
@@ -192,77 +242,93 @@ const BookReader = ({
         className={styles.sheet}
         data-empty={renderedPage === 0 || undefined}
       >
-        <Document
-          file={path}
-          options={PDF_OPTIONS}
-          onLoadSuccess={(pdf) => {
-            pdfRef.current = pdf;
-            onLoadSuccess(pdf);
-          }}
-          loading={waiting}
-          error={failure}
-        >
-          {width > 0 && (
-            <PdfPage
-              pageNumber={pageNumber}
-              width={width}
-              loading=""
-              error={failure}
-              onRenderSuccess={onPageRendered}
-            />
-          )}
-          {renderedPage !== pageNumber && waiting}
+        {options ? (
+          <Document
+            file={path}
+            options={options}
+            onLoadSuccess={(pdf) => {
+              pdfRef.current = pdf;
+              onLoadSuccess(pdf);
+            }}
+            onLoadError={() => {
+              isBroken.current = true;
+            }}
+            loading={waiting}
+            error={failure}
+          >
+            {width > 0 && (
+              <PdfPage
+                pageNumber={pageNumber}
+                width={width}
+                loading=""
+                error=""
+                onLoadError={onFailure}
+                onGetTextError={onFailure}
+                onGetAnnotationsError={onFailure}
+                onGetStructTreeError={onFailure}
+                onRenderError={onFailure}
+                onRenderSuccess={onPageRendered}
+              />
+            )}
+            {hasFailed ? failure : renderedPage !== pageNumber && waiting}
 
-          {/* Inside the document, so that the file is opened only once */}
-          {isZoomed && (
-            <Dialog
-              label="Page en plein écran"
-              className={styles.zoom}
-              onClose={() => setIsZoomed(false)}
-            >
-              <div className={styles.zoomInner}>
-                <div ref={zoomRef} className={styles.zoomScroll} tabIndex={0}>
-                  <div className={styles.zoomSheet} style={{ width: zoomWidth() }}>
-                    <PdfPage
-                      pageNumber={pageNumber}
-                      width={zoomWidth()}
-                      loading=""
-                      error={failure}
-                      renderAnnotationLayer={false}
-                      renderTextLayer={false}
-                    />
+            {/* Inside the document, so that the file is opened only once */}
+            {isZoomed && (
+              <Dialog
+                label="Page en plein écran"
+                className={styles.zoom}
+                onClose={() => setIsZoomed(false)}
+              >
+                <div className={styles.zoomInner}>
+                  <div ref={zoomRef} className={styles.zoomScroll} tabIndex={0}>
+                    <div className={styles.zoomSheet} style={{ width: zoomWidth() }}>
+                      <PdfPage
+                        pageNumber={pageNumber}
+                        width={zoomWidth()}
+                        loading=""
+                        error=""
+                        onRenderError={onFailure}
+                        renderAnnotationLayer={false}
+                        renderTextLayer={false}
+                      />
+                      {hasFailed && failure}
+                    </div>
+                  </div>
+                  <div className={styles.zoomControls}>
+                    <button
+                      type="button"
+                      className="button-quiet"
+                      onClick={goBack}
+                      disabled={pageNumber <= 1}
+                      title="Page précédente"
+                    >
+                      &#8592; Précédent
+                    </button>
+                    <span>
+                      {pageNumber}&nbsp;/&nbsp;{numPages}
+                    </span>
+                    <button
+                      type="button"
+                      className="button-quiet"
+                      onClick={goNext}
+                      disabled={pageNumber >= numPages}
+                      title="Page suivante"
+                    >
+                      Suivant &#8594;
+                    </button>
+                    <p className={styles.zoomHint}>
+                      Appuyez sur <kbd>Esc</kbd> pour fermer
+                    </p>
                   </div>
                 </div>
-                <div className={styles.zoomControls}>
-                  <button
-                    type="button"
-                    className="button-quiet"
-                    onClick={goBack}
-                    disabled={pageNumber <= 1}
-                    title="Page précédente"
-                  >
-                    &#8592; Précédent
-                  </button>
-                  <span>
-                    {pageNumber}&nbsp;/&nbsp;{numPages}
-                  </span>
-                  <button
-                    type="button"
-                    className="button-quiet"
-                    onClick={goNext}
-                    disabled={pageNumber >= numPages}
-                    title="Page suivante"
-                  >
-                    Suivant &#8594;
-                  </button>
-                  <p className={styles.zoomHint}>
-                    Appuyez sur <kbd>Esc</kbd> pour fermer
-                  </p>
-                </div>
-              </div>
-            </Dialog>
-          )}
-        </Document>
+              </Dialog>
+            )}
+          </Document>
+        ) : hasFailed ? (
+          failure
+        ) : (
+          waiting
+        )}
 
         {/* For the mouse and the finger: the buttons below do the same */}
         <button

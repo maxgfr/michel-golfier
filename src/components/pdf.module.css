@@ -46,12 +46,13 @@
 }
 
 .failed {
-  position: relative;
+  position: absolute;
+  inset: 0;
   z-index: 3;
   display: grid;
   place-content: center;
+  justify-items: center;
   gap: 0.75rem;
-  aspect-ratio: 594 / 840;
   padding: 1.5rem;
   background: #fff;
   color: var(--ink);
@@ -179,6 +180,7 @@
 }
 
 .zoomSheet {
+  position: relative;
   aspect-ratio: 594 / 840;
   margin-inline: auto;
   background: #fff;
