@@ -16,7 +16,13 @@ export type Book = {
   offerUrl?: string;
 };
 
-export type BookImage = { source: string; alt: string };
+export type BookImage = {
+  source: string;
+  alt: string;
+  // Real size of the file, so that the page keeps its room before it is loaded
+  width: number;
+  height: number;
+};
 
 export type SchemaEntity =
   | { type: "Place"; name: string; addressRegion?: string; latitude?: number; longitude?: number }
@@ -36,20 +42,28 @@ export const Book1992: Book = {
     {
       source: `/img/Presse_92_Page_1.jpg`,
       alt: "Articles de presse publiés en 1998 sur L'Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers.",
+      width: 1920,
+      height: 1043,
     },
     {
       source: `/img/Presse_92_Page_2.jpg`,
       alt: "Articles de presse publiés en 1998 sur L'Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers.",
+      width: 1920,
+      height: 1722,
     },
     {
       source: `/img/Presse_92_Page_3.jpg`,
       alt: "Articles de presse publiés en 1998 sur L'Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers.",
+      width: 1920,
+      height: 1395,
     },
   ],
   numberOfPages: "134",
   cover: {
     source: `/img/livre1.jpg`,
     alt: "Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers",
+    width: 480,
+    height: 718,
   },
   datePublished: "1991-12-01",
   tags: [
@@ -83,24 +97,34 @@ export const Book1998: Book = {
     {
       source: `/img/Presse_98_Page_1.jpg`,
       alt: "Articles de presse publiés en 1998 sur Jean-Baptiste Croizet, curé de Neschers et paléontologue.",
+      width: 1920,
+      height: 1618,
     },
     {
       source: `/img/Presse_98_Page_2.jpg`,
       alt: "Articles de presse publiés en 1998 sur Jean-Baptiste Croizet, curé de Neschers et paléontologue.",
+      width: 1432,
+      height: 1920,
     },
     {
       source: `/img/Presse_98_Page_3.jpg`,
       alt: "Articles de presse publiés en 1998 sur Jean-Baptiste Croizet, curé de Neschers et paléontologue.",
+      width: 1920,
+      height: 1491,
     },
     {
       source: `/img/Presse_98_Page_4.jpg`,
       alt: "Articles de presse publiés en 1998 sur Jean-Baptiste Croizet, curé de Neschers et paléontologue.",
+      width: 1920,
+      height: 1872,
     },
   ],
   numberOfPages: "311",
   cover: {
     source: `/img/livre2.jpg`,
     alt: "Jean-Baptiste Croizet, curé de Neschers et paléontologue",
+    width: 480,
+    height: 707,
   },
   datePublished: "1998-09-01",
   tags: [
@@ -134,6 +158,8 @@ export const Book2017: Book = {
     {
       source: `/img/Presse_17_Page_1.jpg`,
       alt: "Article de presse sortie en 1998 sur Quelques notes prises au fil du temps sur Plauzat et ses villages voisins.",
+      width: 364,
+      height: 741,
     },
   ],
   price: "20.00",
@@ -142,6 +168,8 @@ export const Book2017: Book = {
   cover: {
     source: `/img/livre3.jpg`,
     alt: "Quelques notes prises au fil du temps sur Plauzat et ses villages voisins",
+    width: 1293,
+    height: 1830,
   },
   datePublished: "2017-12-01",
   tags: [
@@ -178,5 +206,7 @@ export const Book2023: BookWithoutPage = {
   cover: {
     source: `/img/livre4.jpg`,
     alt: "L'Homme et son devenir trois siècles de notes prises en Auvergne et ailleurs",
+    width: 400,
+    height: 500,
   },
 };
