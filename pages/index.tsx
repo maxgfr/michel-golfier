@@ -14,8 +14,8 @@ const Page: NextPage = () => {
   return (
     <>
       <SEO
-        title="Michel Golfier, auteur auvergnat"
-        description="Attaché à mes racines Auvergnates, je suis l'auteur de quatre livres consacrés à la vie locale d'autrefois, remontant le temps sur plusieurs siècles."
+        title="Michel Golfier, auteur auvergnat d'histoire locale"
+        description="Michel Golfier, auteur auvergnat, présente ses quatre livres d'histoire locale sur Neschers, Plauzat et Jean-Baptiste Croizet, dont trois à lire en ligne."
         jsonLd={[
           websiteSchema,
           personSchema,

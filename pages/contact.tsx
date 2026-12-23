@@ -195,8 +195,8 @@ const Page: NextPage = () => {
   return (
     <>
       <SEO
-        title="Michel Golfier | Contact"
-        description="Contactez-moi sur cette page pour plus d'informations."
+        title="Contacter Michel Golfier, auteur de livres sur l'Auvergne"
+        description="Écrivez à Michel Golfier, auteur auvergnat, pour une question sur ses livres d'histoire locale ou pour commander un exemplaire de son quatrième ouvrage."
         url={`${BASE_URL}/contact`}
         jsonLd={[
           websiteSchema,
@@ -205,7 +205,7 @@ const Page: NextPage = () => {
             "@type": "ContactPage",
             "@id": `${BASE_URL}/contact#webpage`,
             url: `${BASE_URL}/contact`,
-            name: "Michel Golfier | Contact",
+            name: "Contacter Michel Golfier, auteur de livres sur l'Auvergne",
             isPartOf: { "@id": WEBSITE_ID },
             description:
               "Contactez Michel Golfier, auteur auvergnat, pour plus d'informations sur ses ouvrages.",

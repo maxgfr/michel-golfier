@@ -18,7 +18,7 @@ import {
   personSchema,
   websiteSchema,
 } from "../../src/utils/jsonld";
-import { frenchTypography, truncateAtWord } from "../../src/utils/text";
+import { frenchTypography } from "../../src/utils/text";
 import styles from "../../styles/book-page.module.css";
 import readerStyles from "../../src/components/pdf.module.css";
 
@@ -97,8 +97,8 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
   return (
     <>
       <SEO
-        title={`Michel Golfier | ${book.title}`}
-        description={truncateAtWord(plainDescription)}
+        title={book.seoTitle}
+        description={book.seoDescription}
         url={`${BASE_URL}/ouvrages/${book.key}`}
         ogType="book"
         images={[book.cover, ...book.images].map(img => ({
@@ -116,7 +116,7 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
             "@type": "WebPage",
             "@id": `${BASE_URL}/ouvrages/${book.key}#webpage`,
             url: `${BASE_URL}/ouvrages/${book.key}`,
-            name: `Michel Golfier | ${book.title}`,
+            name: book.seoTitle,
             isPartOf: { "@id": WEBSITE_ID },
             mainEntity: {
               "@id": `${BASE_URL}/ouvrages/${book.key}#book`,

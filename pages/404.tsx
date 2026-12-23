@@ -6,7 +6,7 @@ const Page: NextPage = () => {
   return (
     <>
       <SEO
-        title="Michel Golfier | Page introuvable"
+        title="Page introuvable | Michel Golfier"
         description="Cette page n'existe pas ou a été déplacée."
         noIndex
       />

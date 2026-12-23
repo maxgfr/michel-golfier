@@ -6,7 +6,7 @@ const Page: NextPage = () => {
   return (
     <>
       <SEO
-        title="Michel Golfier | Erreur serveur"
+        title="Erreur serveur | Michel Golfier"
         description="Une erreur est survenue. Merci de réessayer dans un instant."
         noIndex
       />

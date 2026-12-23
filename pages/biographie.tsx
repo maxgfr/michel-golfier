@@ -24,8 +24,8 @@ const Page: NextPage = () => {
 	return (
 		<>
 			<SEO
-				title="Michel Golfier | Biographie"
-				description="Biographie de l'écrivain auvergnat, Michel Golfier."
+				title="Biographie de Michel Golfier, auteur auvergnat"
+				description="Né en 1949 à Clermont-Ferrand, Michel Golfier est l'auteur de quatre livres sur la vie locale d'autrefois en Auvergne, notamment à Neschers et à Plauzat."
 				url={`${BASE_URL}/biographie`}
 				ogType="profile"
 				profile={{ firstName: "Michel", lastName: "Golfier" }}
@@ -35,7 +35,7 @@ const Page: NextPage = () => {
 						"@type": "WebPage",
 						"@id": `${BASE_URL}/biographie#webpage`,
 						url: `${BASE_URL}/biographie`,
-						name: "Michel Golfier | Biographie",
+						name: "Biographie de Michel Golfier, auteur auvergnat",
 						isPartOf: { "@id": WEBSITE_ID },
 						mainEntity: { "@id": PERSON_ID },
 					},

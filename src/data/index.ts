@@ -1,6 +1,9 @@
 export type Book = {
   key: string;
   title: string;
+  // Title and description of the page in search results: about 60 and 150 characters
+  seoTitle: string;
+  seoDescription: string;
   path: string;
   summary: string;
   additionalInformation: string;
@@ -33,6 +36,9 @@ export const Book1992: Book = {
   key: "l-histoire-de-neschers",
   title:
     "L'Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers",
+  seoTitle: "Histoire de Neschers, Puy-de-Dôme | Livre de Michel Golfier",
+  seoDescription:
+    "Cent cinquante ans de la vie de Neschers, village du Puy-de-Dôme : élus, agriculture, vie des habitants. Un livre de Michel Golfier à lire en ligne.",
   path: "/assets/L-Histoire-de-Neschers.pdf",
   summary:
     "J'ai essayé dans cette monographie de faire resurgir les racines d'un passé, images lointaines et fugaces, mais pourtant si proches de nous sur l'humaine condition. De souffrance en joie, de désespoir en espérance, de recul en progrès, l'homme traversa avec courage les épreuves du temps. Cette monographie n'aurait pu voir le jour sans la consultation évidente de plusieurs centaines de pages de délibérations des différents conseils municipaux du village de Neschers qui se sont succédé depuis plus de 150 ans, d'archives privées, ainsi que d'actes notariés.",
@@ -88,6 +94,9 @@ export const Book1992: Book = {
 export const Book1998: Book = {
   key: "jean-baptiste-croizet",
   title: "Jean-Baptiste Croizet, curé de Neschers et paléontologue",
+  seoTitle: "Jean-Baptiste Croizet, curé et paléontologue | Michel Golfier",
+  seoDescription:
+    "Biographie de Jean-Baptiste Croizet (1787-1859), curé de Neschers et paléontologue, ami de Cuvier. Un livre illustré de Michel Golfier à lire en ligne.",
   path: "/assets/Jean-Baptiste-Croizet.pdf",
   summary:
     "J'ai surtout voulu, dans cette biographie, mettre l'accent sur le savant, le conférencier, l'écrivain et le voyageur qu'il fut tout au long de sa vie.<br/>Travailleur infatigable, il passa une partie importante de son temps dans la recherche sur les divers fossiles (ossements, poissons, plantes, fleurs), mais n'en oublia pas pour autant la géologie, l'étude des monuments anciens, les conférences, etc.<br/>Il eut pour amis de nombreux savants tels que : le baron Cuvier, Geoffroy Saint Hilaire, le comte de Rési, mais aussi bien d'autres prestigieux personnages ; parmi ses relations figurèrent des ministres et l'on compta même des proches des différentes familles royales qui se succédèrent. Homme d'une grande modestie, comme il le fut d'ailleurs tout au long de son existence, il mena une vie exemplaire en se tenant loin des honneurs.<br/>Le livre compte environ 320 pages abondamment illustrées, agrémentées à la fin de chaque chapitre d'un glossaire, suivi de nombreuses reproductions de cartes anciennes, de planches, de dessins et de graphiques.",
@@ -149,6 +158,9 @@ export const Book2017: Book = {
   key: "notes-plauzat-villages-voisins",
   title:
     "Quelques notes prises au fil du temps sur Plauzat et ses villages voisins",
+  seoTitle: "Notes sur Plauzat et ses villages voisins | Michel Golfier",
+  seoDescription:
+    "Plauzat et ses villages voisins d'après les archives : château, vigne, école, foires, vie des habitants. Un livre de Michel Golfier à lire en ligne.",
   path: "/assets/Notes-sur-Plauzat.pdf",
   summary:
     "Quand j'ai commencé la rédaction de cet ouvrage, je me suis souvenu d'une remarque pleine de bon sens venant de la part d'un ami qui me citait très souvent cette pensée dont il était l'auteur : « comment apprécier son présent et construire son avenir si l'on ignore son passé ». Cette réflexion pertinente me guida dans le choix, la recherche et la réalisation de mes précédents livres.<br/>Pour ce troisième bouquin, je me suis inspiré des délibérations du conseil municipal de Plauzat de 1838 à 1920, d'archives privées des XVIIe, XVIIIe et début du XIXe siècles sur Plauzat et ses bourgs environnants, ainsi que de très anciennes brochures. J'ai tenu à ne pas oublier le travail réalisé par l'ensemble des élus locaux tout au long de ces deux siècles passés, tout en ayant aussi une pensée toute particulière pour la totalité de nos concitoyens qui, au fil des siècles, réussirent à devenir, autant que possible, les acteurs de leur propre destinée.<br />En conclusion, c'est un clin d'œil sur le temps qui passe, un regard sur la période écoulée, mais aussi un voyage vers un futur, j'ose l'espérer, même si souvent, hélas ! des événements graves ont lieu sur n'importe quelle partie de notre planète et nous prennent très souvent de court en menaçant parfois la paix mondiale ; mais, en dépit de tout cela, il faut savoir encore garder l'espoir en l'Être humain.",
