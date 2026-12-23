@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import Image from "next/image";
+import NextLink from "next/link";
 import xss, { whiteList } from "xss";
 import type { GetStaticPropsContext, NextPage } from "next";
 import { useRouter } from "next/router";
@@ -9,7 +10,7 @@ import { Layout } from "../../src/components/layout";
 import { Press } from "../../src/components/press";
 import { SEO } from "../../src/components/seo";
 import { BASE_URL } from "../../src/config";
-import { type Book, Book1992, Book1998, Book2017 } from "../../src/data";
+import { type Book, books } from "../../src/data";
 import {
   PERSON_ID,
   WEBSITE_ID,
@@ -51,7 +52,7 @@ type Props = {
   book: Book;
   // Sanitized at build time, so that the browser does not download the sanitizer
   summaryHtml: string[];
-  noteHtml: string;
+  noteHtml: string | null;
 };
 
 const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
@@ -140,11 +141,15 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
             keywords: book.tags,
             about: book.entities.map(entityToSchema),
             ...(book.isbn ? { isbn: book.isbn } : {}),
-            encoding: {
-              "@type": "MediaObject",
-              contentUrl: `${BASE_URL}${book.path}`,
-              encodingFormat: "application/pdf",
-            },
+            ...(book.path
+              ? {
+                  encoding: {
+                    "@type": "MediaObject",
+                    contentUrl: `${BASE_URL}${book.path}`,
+                    encodingFormat: "application/pdf",
+                  },
+                }
+              : {}),
           },
           personSchema,
           breadcrumbSchema([
@@ -161,56 +166,86 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
             {book.isbn && <> &middot; ISBN&nbsp;{book.isbn}</>}
           </p>
         )}
-        <p className={styles.download}>
-          <a
-            href={book.path}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="button-quiet"
-          >
-            T&eacute;l&eacute;charger le PDF <ExternalIcon />
-          </a>
-        </p>
+        {book.path && (
+          <p className={styles.download}>
+            <a
+              href={book.path}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="button-quiet"
+            >
+              T&eacute;l&eacute;charger le PDF <ExternalIcon />
+            </a>
+          </p>
+        )}
 
-        <div className={styles.columns}>
-          <div className={styles.reader}>
-            {/* The first page of each PDF is its cover: this picture stands in for
-                it, behind the sheet, for the seconds the reader needs to start */}
-            {pageNumber === 1 && (
-              <Image
-                src={book.cover.source}
-                alt=""
-                width={book.cover.width}
-                height={book.cover.height}
-                sizes="(min-width: 62rem) 640px, 92vw"
-                preload
-                fetchPriority="high"
-                className={styles.standIn}
+        <div className={styles.columns} data-no-reader={!book.path || undefined}>
+          {book.path ? (
+            <div className={styles.reader}>
+              {/* The first page of each PDF is its cover: this picture stands in for
+                  it, behind the sheet, for the seconds the reader needs to start */}
+              {pageNumber === 1 && (
+                <Image
+                  src={book.cover.source}
+                  alt=""
+                  width={book.cover.width}
+                  height={book.cover.height}
+                  sizes="(min-width: 62rem) 640px, 92vw"
+                  preload
+                  fetchPriority="high"
+                  className={styles.standIn}
+                />
+              )}
+              <BookReader
+                path={book.path}
+                pageNumber={pageNumber}
+                numPages={numPages}
+                onLoadSuccess={onDocumentLoadSuccess}
+                onPageChange={onPageChange}
               />
-            )}
-            <BookReader
-              path={book.path}
-              pageNumber={pageNumber}
-              numPages={numPages}
-              onLoadSuccess={onDocumentLoadSuccess}
-              onPageChange={onPageChange}
+            </div>
+          ) : (
+            <Image
+              src={book.cover.source}
+              alt={`Couverture : ${frenchTypography(book.title)}`}
+              width={book.cover.width}
+              height={book.cover.height}
+              sizes="(min-width: 62rem) 320px, 60vw"
+              preload
+              fetchPriority="high"
+              className={styles.cover}
             />
-          </div>
+          )}
 
           <div className={styles.details}>
             <h2>R&eacute;sum&eacute;</h2>
             {summaryHtml.map((html, i) => (
               <p key={i} dangerouslySetInnerHTML={{ __html: html }} />
             ))}
-            <h2>Note</h2>
-            <p
-              className={styles.note}
-              dangerouslySetInnerHTML={{ __html: noteHtml }}
-            />
+            {noteHtml && (
+              <>
+                <h2>Note</h2>
+                <p
+                  className={styles.note}
+                  dangerouslySetInnerHTML={{ __html: noteHtml }}
+                />
+              </>
+            )}
+            {!book.path && (
+              <>
+                <h2>Se procurer le livre</h2>
+                <p>
+                  Afin d&rsquo;acqu&eacute;rir un ou plusieurs exemplaires,
+                  contactez-moi via le{" "}
+                  <NextLink href="/contact">formulaire de contact</NextLink>. Je vous
+                  r&eacute;pondrai dans les plus brefs d&eacute;lais.
+                </p>
+              </>
+            )}
           </div>
         </div>
 
-        <Press images={book.images} />
+        {book.images.length > 0 && <Press images={book.images} />}
       </Layout>
     </>
   );
@@ -218,39 +253,24 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
 
 export async function getStaticPaths() {
   return {
-    paths: [
-      { params: { id: Book1998.key } },
-      { params: { id: Book1992.key } },
-      { params: { id: Book2017.key } },
-    ],
+    paths: books.map((book) => ({ params: { id: book.key } })),
     fallback: false,
   };
 }
 
 export async function getStaticProps(context: GetStaticPropsContext) {
-  let book: Book;
-  switch (context.params?.id) {
-    case Book1998.key:
-      book = Book1998;
-      break;
-    case Book1992.key:
-      book = Book1992;
-      break;
-    case Book2017.key:
-      book = Book2017;
-      break;
-    default:
-      return {
-        notFound: true,
-      };
-  }
+  const book = books.find(({ key }) => key === context.params?.id);
+  if (!book) return { notFound: true };
+
   return {
     props: {
       book,
       summaryHtml: book.summary
         .split(/<br\s*\/?>/)
         .map((part) => sanitize(part.trim())),
-      noteHtml: sanitize(book.additionalInformation),
+      noteHtml: book.additionalInformation
+        ? sanitize(book.additionalInformation)
+        : null,
     },
   };
 }

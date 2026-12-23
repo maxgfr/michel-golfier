@@ -4,9 +4,10 @@ export type Book = {
   // Title and description of the page in search results: about 60 and 150 characters
   seoTitle: string;
   seoDescription: string;
-  path: string;
+  // The whole book, for those that can be read online
+  path?: string;
   summary: string;
-  additionalInformation: string;
+  additionalInformation?: string;
   images: Array<BookImage>;
   isbn?: string;
   cover: BookImage;
@@ -195,23 +196,36 @@ export const Book2017: Book = {
   genre: ["Histoire"],
 };
 
-/**
- * Ouvrage sans page dédiée : il n'a ni PDF en ligne, ni fiche presse, donc pas de
- * route `/ouvrages/*` ni d'entrée au sitemap. Il figure malgré tout sur l'accueil
- * et dans les données structurées, d'où ce type allégé.
- */
-export type BookWithoutPage = {
-  title: string;
-  cover: BookImage;
-};
-
-export const Book2023: BookWithoutPage = {
+export const Book2023: Book = {
+  key: "l-homme-et-son-devenir",
   title:
     "L'Homme et son devenir : trois siècles de notes prises en Auvergne et ailleurs",
+  seoTitle: "L'Homme et son devenir, trois siècles de notes | Michel Golfier",
+  seoDescription:
+    "Trois siècles de notes prises en Auvergne et ailleurs : Ancien Régime, Révolution, vigne, enseignement, condition de la femme. Un livre de Michel Golfier.",
+  summary:
+    "Cet ouvrage tire ses origines d'archives notariales sur l'Auvergne des XVIIe, XVIIIe et XIXe siècles, ainsi que de diverses décisions de conseils municipaux du XIXe et début XXe siècle.<br/>Au cours de ce voyage, plusieurs thèmes sont alors abordés : L'Ancien Régime, la Révolution, l'industrialisation, le travail de la vigne, l'alcool et ses ravages dans la population, l'apprentissage sous l'Ancien Régime, l'enseignement (religieux et laïque), les deux guerres mondiales, la condition de la femme d'hier à aujourd'hui, de sa lente mais progressive indépendance, enfin reconnue comme un Être à part entière, prenant de plus en plus de responsabilité, au sein même de l'encadrement (cadres A dans la fonction publique, cadres supérieures dans le privé, patronnes de start-up, élues parlementaires, mais aussi présentes dans toutes les professions libérales).<br/>Le XXIe siècle n'est pas oublié, d'autres événements sont aussi présents dans cet ouvrage tels que : le terrorisme, l'écologie, l'exploitation des enfants au travail (subissant aussi les abus de prédateurs). Conflits et bruits de bottes sur différentes frontières de notre planète, avec notamment l'invasion de l'Ukraine par la Russie.<br/>La folie meurtrière des hommes allait les emporter vers deux grands conflits, et si aujourd'hui les guerres ont changé de champs de bataille s'exportant vers d'autres continents, en ce début du XXIe siècle, le monde doit faire face à un nouveau danger qu'est le terrorisme salafiste radical proclamant le djihad et la charia, tuant ou blessant des centaines de milliers d'innocents en France, en Europe et dans le monde.",
+  images: [],
   cover: {
     source: `/img/livre4.jpg`,
     alt: "L'Homme et son devenir : trois siècles de notes prises en Auvergne et ailleurs",
     width: 400,
     height: 500,
   },
+  tags: [
+    "L'Homme et son devenir",
+    "Auvergne",
+    "Histoire",
+    "Archives notariales",
+    "Michel Golfier",
+  ],
+  entities: [
+    { type: "Place", name: "Auvergne" },
+    { type: "Thing", name: "Histoire locale" },
+    { type: "Thing", name: "Histoire de France" },
+  ],
+  genre: ["Histoire"],
 };
+
+// In the order they were written
+export const books: Book[] = [Book1992, Book1998, Book2017, Book2023];

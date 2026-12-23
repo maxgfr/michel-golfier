@@ -1,8 +1,6 @@
 import { GetServerSideProps } from "next";
 import { BASE_URL } from "../src/config";
-import { Book1992, Book1998, Book2017 } from "../src/data";
-
-const books = [Book1992, Book1998, Book2017];
+import { books } from "../src/data";
 
 /**
  * Dates de dernière modification réelle, à mettre à jour à la main quand le contenu
@@ -16,6 +14,7 @@ const LAST_MODIFIED: Record<string, string> = {
   "/ouvrages/l-histoire-de-neschers": "2026-02-06",
   "/ouvrages/jean-baptiste-croizet": "2026-02-06",
   "/ouvrages/notes-plauzat-villages-voisins": "2026-02-06",
+  "/ouvrages/l-homme-et-son-devenir": "2026-12-23",
 };
 
 const FALLBACK_LAST_MODIFIED = "2026-02-06";

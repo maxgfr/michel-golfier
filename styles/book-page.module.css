@@ -16,6 +16,10 @@
   gap: 2.5rem;
 }
 
+.columns[data-no-reader] {
+  margin-top: 2rem;
+}
+
 .columns > * {
   min-width: 0;
 }
@@ -33,6 +37,12 @@
   aspect-ratio: 594 / 840;
   object-fit: contain;
   background: #fff;
+}
+
+.cover {
+  width: min(20rem, 70%);
+  height: auto;
+  box-shadow: 0 2px 10px rgb(36 27 20 / 0.28);
 }
 
 .details {
@@ -58,5 +68,13 @@
     grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
     gap: 4rem;
     align-items: start;
+  }
+
+  .columns[data-no-reader] {
+    grid-template-columns: 20rem minmax(0, 1fr);
+  }
+
+  .cover {
+    width: 100%;
   }
 }
