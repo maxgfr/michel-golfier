@@ -1,0 +1,42 @@
+.title {
+  max-width: 26ch;
+}
+
+.download {
+  margin-block: 1.25rem 2rem;
+}
+
+.columns {
+  display: grid;
+  gap: 2.5rem;
+}
+
+.columns > * {
+  min-width: 0;
+}
+
+.details {
+  max-width: var(--measure);
+}
+
+.details h2 {
+  margin-bottom: 0.75rem;
+}
+
+.details p + h2 {
+  margin-top: 2.25rem;
+}
+
+/* The whole note is an <em>: upright letters are easier to read over that length. */
+.note em {
+  font-family: inherit;
+  font-style: normal;
+}
+
+@media (min-width: 62rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    gap: 4rem;
+    align-items: start;
+  }
+}

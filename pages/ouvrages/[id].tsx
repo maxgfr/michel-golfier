@@ -1,23 +1,11 @@
 import { useCallback, useState } from "react";
-import {
-  Button,
-  Box,
-  Link,
-  Text,
-} from "@chakra-ui/react";
-import Image from "next/image";
 import xss from "xss";
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  ExternalLinkIcon,
-} from "@chakra-ui/icons";
-import "react-responsive-carousel/lib/styles/carousel.min.css";
-import { Carousel } from "react-responsive-carousel";
 import type { GetStaticPropsContext, NextPage } from "next";
 import { useRouter } from "next/router";
 import dynamic from "next/dynamic";
+import { ExternalIcon } from "../../src/components/icons";
 import { Layout } from "../../src/components/layout";
+import { Press } from "../../src/components/press";
 import { SEO } from "../../src/components/seo";
 import { BASE_URL } from "../../src/config";
 import { type Book, Book1992, Book1998, Book2017 } from "../../src/data";
@@ -30,17 +18,27 @@ import {
   websiteSchema,
 } from "../../src/utils/jsonld";
 import { truncateAtWord } from "../../src/utils/text";
+import styles from "../../styles/book-page.module.css";
+import readerStyles from "../../src/components/pdf.module.css";
 
 const BookReader = dynamic(() => import("../../src/components/pdf"), {
   ssr: false,
+  // Same box as the page of the book, so that nothing moves when it arrives
   loading: () => (
-    <Box display="flex" justifyContent="center" alignItems="center" minH="400px">
-      <Text color="warmGray.500" fontStyle="italic">Chargement du lecteur&hellip;</Text>
-    </Box>
+    <div className={readerStyles.sheet}>
+      <p className={readerStyles.waiting}>Chargement du lecteur&hellip;</p>
+    </div>
   ),
 });
 
-const Page: NextPage<{ book: Book }> = ({ book }) => {
+type Props = {
+  book: Book;
+  // Sanitized at build time, so that the browser does not download the sanitizer
+  summaryHtml: string[];
+  noteHtml: string;
+};
+
+const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
   const router = useRouter();
 
   // Initialize page from URL query param
@@ -54,7 +52,6 @@ const Page: NextPage<{ book: Book }> = ({ book }) => {
   })();
 
   const [numPages, setNumPages] = useState(1);
-  const [selectedItem, setSelectedItem] = useState<number>(0);
   const plainDescription = book.summary
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
@@ -147,183 +144,41 @@ const Page: NextPage<{ book: Book }> = ({ book }) => {
         ]}
       />
       <Layout>
-        {/* ─── Book title ─── */}
-        <Box textAlign="center" mb={6}>
-          <Text
-            as="h1"
-            fontFamily="heading"
-            fontWeight="700"
-            fontSize={{ base: "xl", md: "3xl" }}
-            color="brand.800"
-            fontStyle="italic"
-            lineHeight="shorter"
-          >
-            {book.title}
-          </Text>
-          <Box display="flex" alignItems="center" justifyContent="center" my={3}>
-            <Box flex={1} maxW="60px" h="1px" bg="brand.300" />
-            <Text mx={4} color="brand.400" fontSize="lg">&#9671;</Text>
-            <Box flex={1} maxW="60px" h="1px" bg="brand.300" />
-          </Box>
-          <Link
+        <h1 className={`work-title ${styles.title}`}>{book.title}</h1>
+        <p className={styles.download}>
+          <a
             href={book.path}
             target="_blank"
             rel="noopener noreferrer"
-            color="brand.600"
-            fontSize="sm"
-            fontWeight="500"
-            _hover={{ color: "brand.800", textDecoration: "underline" }}
+            className="button-quiet"
           >
-            T&eacute;l&eacute;charger le PDF
-            <ExternalLinkIcon mx="4px" boxSize={3} />
-          </Link>
-        </Box>
+            T&eacute;l&eacute;charger le PDF <ExternalIcon />
+          </a>
+        </p>
 
-        {/* ─── Main content: PDF + Book info side by side ─── */}
-        <Box
-          display="flex"
-          flexDirection={{ base: "column", lg: "row" }}
-          gap={{ base: 8, lg: 10 }}
-          alignItems="flex-start"
-          mb={16}
-        >
-          {/* PDF Reader */}
-          <Box
-            flex="0 0 auto"
-            width={{ base: "100%", lg: "auto" }}
-            position={{ base: "relative", lg: "sticky" }}
-            top={{ lg: "90px" }}
-            bg="white"
-            border="1px solid"
-            borderColor="warmGray.200"
-            borderRadius="md"
-            boxShadow="0 2px 16px rgba(92, 71, 41, 0.08)"
-            p={{ base: 2, md: 3 }}
-          >
-            <BookReader
-              path={book.path}
-              pageNumber={pageNumber}
-              numPages={numPages}
-              onLoadSuccess={onDocumentLoadSuccess}
-              onPageChange={onPageChange}
+        <div className={styles.columns}>
+          <BookReader
+            path={book.path}
+            pageNumber={pageNumber}
+            numPages={numPages}
+            onLoadSuccess={onDocumentLoadSuccess}
+            onPageChange={onPageChange}
+          />
+
+          <div className={styles.details}>
+            <h2>R&eacute;sum&eacute;</h2>
+            {summaryHtml.map((html, i) => (
+              <p key={i} dangerouslySetInnerHTML={{ __html: html }} />
+            ))}
+            <h2>Note</h2>
+            <p
+              className={styles.note}
+              dangerouslySetInnerHTML={{ __html: noteHtml }}
             />
-          </Box>
+          </div>
+        </div>
 
-          {/* Book Details */}
-          <Box flex={1} minW={0}>
-            <Text
-              fontFamily="heading"
-              fontWeight="600"
-              fontSize="2xl"
-              color="brand.800"
-              mb={4}
-              as="h2"
-            >
-              R&eacute;sum&eacute;
-            </Text>
-            <Box
-              dangerouslySetInnerHTML={{ __html: xss(book.summary) }}
-              sx={{
-                "& p, & br + br": { mb: 3 },
-                fontSize: "md",
-                lineHeight: "tall",
-                color: "warmGray.700",
-              }}
-            />
-
-            <Box width="40px" height="1px" bg="brand.300" my={6} />
-
-            <Text
-              fontFamily="heading"
-              fontWeight="600"
-              fontSize="2xl"
-              color="brand.800"
-              mb={4}
-              as="h2"
-            >
-              Note
-            </Text>
-            <Box
-              dangerouslySetInnerHTML={{
-                __html: xss(book.additionalInformation),
-              }}
-              sx={{
-                "& em": { color: "warmGray.600" },
-                "& a": { color: "brand.600", textDecoration: "underline" },
-                fontSize: "md",
-                lineHeight: "tall",
-                color: "warmGray.700",
-              }}
-            />
-          </Box>
-        </Box>
-
-        {/* ─── Press section ─── */}
-        <Box mb={8}>
-          <Box textAlign="center" mb={8}>
-            <Text
-              as="h2"
-              fontFamily="heading"
-              fontWeight="600"
-              fontSize={{ base: "2xl", md: "3xl" }}
-              color="brand.800"
-            >
-              Presse
-            </Text>
-            <Box width="40px" height="1px" bg="brand.400" mx="auto" mt={3} />
-          </Box>
-
-          {book.images.length > 1 && (
-            <Box
-              display="flex"
-              gap={4}
-              alignItems="center"
-              justifyContent="center"
-              mb={4}
-            >
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setSelectedItem(selectedItem - 1)}
-                aria-label="Article pr&eacute;c&eacute;dent"
-              >
-                <ArrowLeftIcon mr={2} />
-                Pr&eacute;c&eacute;dent
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => setSelectedItem(selectedItem + 1)}
-                aria-label="Article suivant"
-              >
-                Suivant
-                <ArrowRightIcon ml={2} />
-              </Button>
-            </Box>
-          )}
-          <Box maxWidth="800px" mx="auto">
-            <Carousel
-              ariaLabel="Carousel d'images de presse"
-              infiniteLoop={true}
-              autoPlay={false}
-              onChange={v => setSelectedItem(v)}
-              selectedItem={selectedItem}
-              showThumbs={false}
-            >
-              {book.images.map((img) => (
-                <div key={img.source} style={{ display: "flex", justifyContent: "center", padding: "1rem" }}>
-                  <Image
-                    src={img.source}
-                    alt={img.alt}
-                    width={768}
-                    height={1086}
-                    style={{ objectFit: "contain", width: "100%", height: "auto", maxHeight: "80vh" }}
-                  />
-                </div>
-              ))}
-            </Carousel>
-          </Box>
-        </Box>
+        <Press images={book.images} />
       </Layout>
     </>
   );
@@ -358,7 +213,11 @@ export async function getStaticProps(context: GetStaticPropsContext) {
       };
   }
   return {
-    props: { book },
+    props: {
+      book,
+      summaryHtml: book.summary.split(/<br\s*\/?>/).map((part) => xss(part.trim())),
+      noteHtml: xss(book.additionalInformation),
+    },
   };
 }
 

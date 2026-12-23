@@ -1,0 +1,188 @@
+.reader {
+  scroll-margin-top: 0.5rem;
+}
+
+.sheet {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 594 / 840;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px 14px rgb(36 27 20 / 0.12);
+}
+
+.waiting {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: var(--ink-soft);
+  pointer-events: none;
+  /* A page that is ready at once must not flash a message. */
+  animation: appear 0s 0.25s both;
+}
+
+@keyframes appear {
+  from {
+    visibility: hidden;
+  }
+}
+
+.failed {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-content: center;
+  gap: 0.75rem;
+  height: 100%;
+  padding: 1.5rem;
+  text-align: center;
+}
+
+.side {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  width: 35%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.side:disabled {
+  display: none;
+}
+
+.back {
+  left: 0;
+  cursor: w-resize;
+}
+
+.next {
+  right: 0;
+  cursor: e-resize;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+  background: var(--paper);
+}
+
+.position {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.position input {
+  width: 3.5rem;
+  min-height: 2.75rem;
+  padding: 0.25rem;
+  border: 1px solid var(--control);
+  border-radius: 2px;
+  background: #fff;
+  text-align: center;
+  appearance: textfield;
+}
+
+.position input::-webkit-inner-spin-button {
+  display: none;
+}
+
+.hint {
+  font-size: 0.9375rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.hint kbd,
+.zoomHint kbd {
+  padding: 0 0.35rem;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  font: inherit;
+  font-size: 0.9em;
+}
+
+/* Previous, page number and next on one line of a narrow phone. */
+@media (max-width: 26rem) {
+  .controls {
+    gap: 0.5rem 0.3rem;
+  }
+
+  .controls button {
+    padding-inline: 0.5rem;
+  }
+
+  .position {
+    gap: 0.25rem;
+  }
+
+  .position input {
+    width: 3rem;
+  }
+}
+
+/* The sheet is taller than most computer screens: the buttons stay in reach. */
+@media (min-width: 62rem) {
+  .controls {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+  }
+}
+
+.zoom {
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+}
+
+.zoomInner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.zoomScroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.zoomScroll > * {
+  width: max-content;
+  margin-inline: auto;
+}
+
+.zoomScroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.zoomControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem 0.9rem;
+  padding: 0.6rem 1rem max(0.6rem, env(safe-area-inset-bottom));
+  background: #241b14;
+  font-size: 1rem;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.zoomHint {
+  font-size: 0.9375rem;
+  color: #e6dccb;
+}
