@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import Image from "next/image";
-import xss from "xss";
+import xss, { whiteList } from "xss";
 import type { GetStaticPropsContext, NextPage } from "next";
 import { useRouter } from "next/router";
 import dynamic from "next/dynamic";
@@ -18,7 +18,7 @@ import {
   personSchema,
   websiteSchema,
 } from "../../src/utils/jsonld";
-import { truncateAtWord } from "../../src/utils/text";
+import { frenchTypography, truncateAtWord } from "../../src/utils/text";
 import styles from "../../styles/book-page.module.css";
 import readerStyles from "../../src/components/pdf.module.css";
 
@@ -42,6 +42,10 @@ const BookReader = dynamic(() => import("../../src/components/pdf"), {
     </div>
   ),
 });
+
+// Titles in another language keep their lang attribute, for screen readers
+const sanitize = (html: string): string =>
+  xss(frenchTypography(html), { whiteList: { ...whiteList, span: ["lang"] } });
 
 type Props = {
   book: Book;
@@ -156,7 +160,7 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
         ]}
       />
       <Layout>
-        <h1 className={`work-title ${styles.title}`}>{book.title}</h1>
+        <h1 className={`work-title ${styles.title}`}>{frenchTypography(book.title)}</h1>
         <p className={styles.download}>
           <a
             href={book.path}
@@ -243,8 +247,10 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   return {
     props: {
       book,
-      summaryHtml: book.summary.split(/<br\s*\/?>/).map((part) => xss(part.trim())),
-      noteHtml: xss(book.additionalInformation),
+      summaryHtml: book.summary
+        .split(/<br\s*\/?>/)
+        .map((part) => sanitize(part.trim())),
+      noteHtml: sanitize(book.additionalInformation),
     },
   };
 }

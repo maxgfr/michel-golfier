@@ -2,6 +2,7 @@ import Image from "next/image";
 import NextLink from "next/link";
 import { useId, useState, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import type { BookImage } from "../data";
+import { frenchTypography } from "../utils/text";
 import { Dialog } from "./dialog";
 import { EnlargeIcon } from "./icons";
 import styles from "./book.module.css";
@@ -13,7 +14,8 @@ type Props = {
   href: string;
 };
 
-export function Book({ title, summary, cover, href }: Props): ReactElement {
+export function Book({ title: rawTitle, summary, cover, href }: Props): ReactElement {
+  const title = frenchTypography(rawTitle);
   const [isEnlarged, setIsEnlarged] = useState(false);
   const titleId = useId();
   const ratio = cover.width / cover.height;
@@ -45,7 +47,9 @@ export function Book({ title, summary, cover, href }: Props): ReactElement {
       </h3>
       <div className={styles.summary}>
         {summary.map((paragraph, i) => (
-          <p key={i}>{paragraph}</p>
+          <p key={i}>
+            {typeof paragraph === "string" ? frenchTypography(paragraph) : paragraph}
+          </p>
         ))}
       </div>
 
