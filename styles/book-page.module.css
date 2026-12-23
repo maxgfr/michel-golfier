@@ -15,6 +15,21 @@
   min-width: 0;
 }
 
+.reader {
+  position: relative;
+}
+
+.standIn {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 594 / 840;
+  object-fit: contain;
+  background: #fff;
+}
+
 .details {
   max-width: var(--measure);
 }

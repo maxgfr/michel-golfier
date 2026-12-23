@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import Image from "next/image";
 import xss from "xss";
 import type { GetStaticPropsContext, NextPage } from "next";
 import { useRouter } from "next/router";
@@ -25,8 +26,10 @@ const BookReader = dynamic(() => import("../../src/components/pdf"), {
   ssr: false,
   // Same box as the page of the book, so that nothing moves when it arrives
   loading: () => (
-    <div className={readerStyles.sheet}>
-      <p className={readerStyles.waiting}>Chargement du lecteur&hellip;</p>
+    <div className={readerStyles.sheet} data-empty>
+      <p className={readerStyles.waiting}>
+        <span>Chargement du lecteur&hellip;</span>
+      </p>
     </div>
   ),
 });
@@ -157,13 +160,29 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
         </p>
 
         <div className={styles.columns}>
-          <BookReader
-            path={book.path}
-            pageNumber={pageNumber}
-            numPages={numPages}
-            onLoadSuccess={onDocumentLoadSuccess}
-            onPageChange={onPageChange}
-          />
+          <div className={styles.reader}>
+            {/* The first page of each PDF is its cover: this picture stands in for
+                it, behind the sheet, for the seconds the reader needs to start */}
+            {pageNumber === 1 && (
+              <Image
+                src={book.cover.source}
+                alt=""
+                width={book.cover.width}
+                height={book.cover.height}
+                sizes="(min-width: 62rem) 640px, 92vw"
+                preload
+                fetchPriority="high"
+                className={styles.standIn}
+              />
+            )}
+            <BookReader
+              path={book.path}
+              pageNumber={pageNumber}
+              numPages={numPages}
+              onLoadSuccess={onDocumentLoadSuccess}
+              onPageChange={onPageChange}
+            />
+          </div>
 
           <div className={styles.details}>
             <h2>R&eacute;sum&eacute;</h2>

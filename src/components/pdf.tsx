@@ -39,6 +39,9 @@ type Props = {
 
 const TYPING_PAUSE_MS = 400;
 
+// Large enough to read a whole page on a computer, and a line of it on a phone
+const zoomWidth = () => (window.innerWidth < 700 ? 760 : 1000);
+
 function PageNumberInput({
   pageNumber,
   numPages,
@@ -128,6 +131,11 @@ const BookReader = ({
     return () => observer.disconnect();
   }, []);
 
+  // On a phone the enlarged page is wider than the screen: skip its margin
+  useEffect(() => {
+    if (isZoomed) zoomRef.current?.scrollTo({ left: zoomWidth() * 0.08 });
+  }, [isZoomed]);
+
   // Left and right turn the pages. Every other key keeps its usual role: up and
   // down scroll, and Alt or Cmd with an arrow goes through the browser history.
   useEffect(() => {
@@ -173,11 +181,19 @@ const BookReader = ({
       </p>
     </div>
   );
-  const waiting = <p className={styles.waiting}>Chargement du livre&hellip;</p>;
+  const waiting = (
+    <p className={styles.waiting}>
+      <span>Chargement du livre&hellip;</span>
+    </p>
+  );
 
   return (
     <div ref={readerRef} className={styles.reader}>
-      <div ref={sheetRef} className={styles.sheet}>
+      <div
+        ref={sheetRef}
+        className={styles.sheet}
+        data-empty={renderedPage === 0 || undefined}
+      >
         <Document
           file={path}
           options={PDF_OPTIONS}
@@ -208,14 +224,16 @@ const BookReader = ({
             >
               <div className={styles.zoomInner}>
                 <div ref={zoomRef} className={styles.zoomScroll} tabIndex={0}>
-                  <PdfPage
-                    pageNumber={pageNumber}
-                    width={window.innerWidth < 700 ? 760 : 1000}
-                    loading=""
-                    error={failure}
-                    renderAnnotationLayer={false}
-                    renderTextLayer={false}
-                  />
+                  <div className={styles.zoomSheet} style={{ width: zoomWidth() }}>
+                    <PdfPage
+                      pageNumber={pageNumber}
+                      width={zoomWidth()}
+                      loading=""
+                      error={failure}
+                      renderAnnotationLayer={false}
+                      renderTextLayer={false}
+                    />
+                  </div>
                 </div>
                 <div className={styles.zoomControls}>
                   <button
