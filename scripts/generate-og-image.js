@@ -3,7 +3,7 @@ const path = require('path');
 
 const publicDir = path.join(__dirname, '../public');
 
-// Couleurs reprises de src/themes/chakra.ts
+// Colours of the sharing image and of the icons. The paper is the one of styles/globals.css.
 const PARCHMENT_50 = '#fefcf8';
 const PARCHMENT_200 = '#f5eed8';
 const BRAND_300 = '#d4b87e';

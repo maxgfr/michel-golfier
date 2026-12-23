@@ -1,40 +1,26 @@
 import "../styles/globals.css";
-import theme from "../src/themes/chakra";
 import type { AppProps } from "next/app";
 
-import { ChakraProvider } from "@chakra-ui/react";
 import { Header } from "../src/components/header";
 import { Footer } from "../src/components/footer";
 import { Insights } from "../src/components/analytics";
-import { AnimatePresence, motion } from "framer-motion";
-import { useRouter } from "next/router";
+import { italic, roman } from "../src/fonts";
 
 function MyApp({ Component, pageProps }: AppProps) {
-  const router = useRouter();
-
   return (
-    <ChakraProvider theme={theme}>
+    <div className={`${roman.variable} ${italic.variable} site`}>
       <Header
         links={[
+          { href: "/#ouvrages", label: "Mes ouvrages" },
           { href: "/biographie", label: "Biographie" },
           { href: "/contact", label: "Contact" },
         ]}
         title="Michel Golfier"
       />
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={router.route}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -20 }}
-          transition={{ duration: 0.3 }}
-        >
-          <Component {...pageProps} />
-        </motion.div>
-      </AnimatePresence>
+      <Component {...pageProps} />
       <Insights />
       <Footer />
-    </ChakraProvider>
+    </div>
   );
 }
 

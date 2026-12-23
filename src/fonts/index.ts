@@ -1,15 +1,19 @@
-import { Playfair_Display, Crimson_Text } from 'next/font/google';
+import { Spectral } from "next/font/google";
 
-export const playfairDisplay = Playfair_Display({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
-  display: 'swap',
-  variable: '--font-playfair',
+// Two calls, so that only the three faces the site uses are downloaded: asking for
+// both weights and both styles at once would also bring a semibold italic.
+export const roman = Spectral({
+  subsets: ["latin"],
+  weight: ["400", "600"],
+  style: "normal",
+  display: "swap",
+  variable: "--font-roman",
 });
 
-export const crimsonText = Crimson_Text({
-  subsets: ['latin'],
-  weight: ['400', '600', '700'],
-  display: 'swap',
-  variable: '--font-crimson',
+export const italic = Spectral({
+  subsets: ["latin"],
+  weight: "400",
+  style: "italic",
+  display: "swap",
+  variable: "--font-italic",
 });

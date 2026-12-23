@@ -1,0 +1,26 @@
+.rule {
+  border-top: 1px solid var(--line);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 2rem;
+  padding-block: 1.25rem;
+  font-size: 1rem;
+  color: var(--ink-soft);
+}
+
+.footer a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.75rem;
+  color: inherit;
+}
+
+.footer a:hover {
+  color: var(--rubric);
+}

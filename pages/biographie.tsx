@@ -1,5 +1,4 @@
 import type { NextPage } from "next";
-import { Box, Text } from "@chakra-ui/react";
 import { Layout } from "../src/components/layout";
 import { BASE_URL } from "../src/config";
 import { SEO } from "../src/components/seo";
@@ -47,47 +46,14 @@ const Page: NextPage = () => {
 				]}
 			/>
 			<Layout>
-				{/* Page title */}
-				<Box textAlign="center" mb={12}>
-					<Text
-						as="h1"
-						fontFamily="heading"
-						fontSize={{ base: "3xl", md: "4xl" }}
-						fontWeight="700"
-						color="brand.800"
-						fontStyle="italic"
-					>
-						Biographie
-					</Text>
-					<Box
-						display="flex"
-						alignItems="center"
-						justifyContent="center"
-						my={4}
-					>
-						<Box flex={1} maxW="60px" h="1px" bg="brand.300" />
-						<Text mx={4} color="brand.400" fontSize="lg">
-							&#9671;
-						</Text>
-						<Box flex={1} maxW="60px" h="1px" bg="brand.300" />
-					</Box>
-				</Box>
-
-				{/* Biography content */}
-				<Box maxW="800px" mx="auto">
-					{paragraphs.map((text, i) => (
-						<Text
-							key={i}
-							fontSize="md"
-							lineHeight="tall"
-							color="warmGray.700"
-							mb={6}
-							textAlign="justify"
-						>
-							{text}
-						</Text>
-					))}
-				</Box>
+				<div className="split">
+					<h1 className="split-title">Biographie</h1>
+					<div className="prose">
+						{paragraphs.map((text, i) => (
+							<p key={i}>{text}</p>
+						))}
+					</div>
+				</div>
 			</Layout>
 		</>
 	);

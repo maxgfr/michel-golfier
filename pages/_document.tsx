@@ -7,7 +7,6 @@ import Document, {
   DocumentInitialProps,
 } from "next/document";
 import React, { ReactElement } from "react";
-import { crimsonText, playfairDisplay } from "../src/fonts";
 
 export default class MyDocument extends Document {
   static async getInitialProps(
@@ -20,7 +19,7 @@ export default class MyDocument extends Document {
 
   render(): ReactElement {
     return (
-      <Html lang="fr-FR" className={`${playfairDisplay.variable} ${crimsonText.variable}`}>
+      <Html lang="fr-FR">
         <Head>
           <link rel="icon" href="/favicon.ico" sizes="32x32" />
           <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
