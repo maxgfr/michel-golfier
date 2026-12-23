@@ -70,19 +70,19 @@ export const Book1992: Book = {
   images: [
     {
       source: `/img/Presse_92_Page_1.jpg`,
-      alt: "Articles de presse publiés en 1998 sur L'Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers.",
+      alt: "Articles de presse publiés en 1992 sur L'Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers.",
       width: 1920,
       height: 1043,
     },
     {
       source: `/img/Presse_92_Page_2.jpg`,
-      alt: "Articles de presse publiés en 1998 sur L'Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers.",
+      alt: "Articles de presse publiés en 1992 sur L'Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers.",
       width: 1920,
       height: 1722,
     },
     {
       source: `/img/Presse_92_Page_3.jpg`,
-      alt: "Articles de presse publiés en 1998 sur L'Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers.",
+      alt: "Articles de presse publiés en 1992 sur L'Histoire d'un village du Puy-de-Dôme de l'an 1830 à nos jours, Neschers.",
       width: 1920,
       height: 1395,
     },
@@ -225,7 +225,7 @@ export const Book2017: Book = {
   images: [
     {
       source: `/img/Presse_17_Page_1.jpg`,
-      alt: "Article de presse sorti en 1998 sur Quelques notes prises au fil du temps sur Plauzat et ses villages voisins.",
+      alt: "Article de presse sur Quelques notes prises au fil du temps sur Plauzat et ses villages voisins.",
       width: 364,
       height: 741,
     },
