@@ -12,7 +12,8 @@ import { Dialog } from "./dialog";
 import { EnlargeIcon, FirstPageIcon, LastPageIcon } from "./icons";
 import styles from "./pdf.module.css";
 
-pdfjs.GlobalWorkerOptions.workerSrc = "/static/scripts/pdf.worker.min.mjs";
+// The version keeps a worker cached before an update from being used after it
+pdfjs.GlobalWorkerOptions.workerSrc = `/static/scripts/pdf.worker.min.mjs?v=${pdfjs.version}`;
 
 // The books weigh up to 63 MB. Without these options the whole file is downloaded
 // behind the first page; with them, only the parts the displayed pages need are.

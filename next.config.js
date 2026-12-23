@@ -62,6 +62,24 @@ const nextConfig = {
           },
         ],
       },
+      // Files of the public folder have no hash in their name: a day, then a check
+      ...["/img/:path*", "/assets/:path*"].map((source) => ({
+        source,
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      })),
+      // The reader asks for its worker with the version of PDF.js in the address
+      {
+        source: "/static/scripts/pdf.worker.min.mjs",
+        has: [{ type: "query", key: "v" }],
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
       // Not on the books themselves: the PDF viewer of the browser opens them.
       // Not in development either, where Next.js needs eval.
       ...(process.env.NODE_ENV === "production"
