@@ -11,21 +11,15 @@
     "og:image": "node scripts/generate-og-image.js"
   },
   "dependencies": {
-    "@chakra-ui/icons": "^2.2.4",
-    "@chakra-ui/react": "^2.10.10",
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
     "@marsidev/react-turnstile": "^1.7.0",
     "@vercel/analytics": "^1.6.1",
     "@vercel/speed-insights": "^1.3.1",
     "formik": "^2.4.9",
-    "framer-motion": "^12.43.0",
     "next": "^16.4.6",
     "nodemailer": "^10.5.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-pdf": "^10.5.0",
-    "react-responsive-carousel": "^3.2.23",
     "xss": "^1.0.17",
     "yup": "^1.7.1",
     "zod": "^4.6.7"
