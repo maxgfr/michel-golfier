@@ -1,0 +1,27 @@
+.books {
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+.books h2 {
+  margin-bottom: 1.25rem;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(17rem, 100%), 1fr));
+  gap: 1.25rem 2.5rem;
+}
+
+.book {
+  display: grid;
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  gap: 1.1rem;
+  align-items: center;
+  line-height: 1.35;
+}
+
+.book img {
+  width: 100%;
+  height: auto;
+  box-shadow: 0 2px 8px rgb(36 27 20 / 0.24);
+}

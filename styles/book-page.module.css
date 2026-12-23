@@ -26,6 +26,7 @@
 
 .reader {
   position: relative;
+  scroll-margin-top: 0.5rem;
 }
 
 .standIn {
@@ -55,6 +56,10 @@
 
 .details p + h2 {
   margin-top: 2.25rem;
+}
+
+.details .question {
+  margin-top: 1.5rem;
 }
 
 /* The whole note is an <em>: upright letters are easier to read over that length. */

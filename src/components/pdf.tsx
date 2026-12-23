@@ -131,6 +131,11 @@ const BookReader = ({
     setAttempt((count) => count + 1);
   }, []);
 
+  // The page can also be changed from outside, by the table of contents
+  useEffect(() => {
+    if (isBroken.current) reopen();
+  }, [pageNumber, reopen]);
+
   const onFailure = () => {
     isBroken.current = true;
     if (isWaiting.current) setHasFailed(true);
@@ -140,7 +145,6 @@ const BookReader = ({
     (page: number) => {
       if (page < 1 || page > numPages) return;
       hasTurnedPage.current = true;
-      if (isBroken.current) reopen();
       onPageChange(page);
       // Start each page from its top, here as in the enlarged view
       zoomRef.current?.scrollTo({ top: 0 });
@@ -149,7 +153,7 @@ const BookReader = ({
         reader.scrollIntoView({ block: "start" });
       }
     },
-    [numPages, onPageChange, reopen]
+    [numPages, onPageChange]
   );
 
   const goBack = () => changePage(pageNumber - 1);

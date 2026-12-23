@@ -1,16 +1,18 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import Image from "next/image";
 import NextLink from "next/link";
 import xss, { whiteList } from "xss";
 import type { GetStaticPropsContext, NextPage } from "next";
 import { useRouter } from "next/router";
 import dynamic from "next/dynamic";
+import { BookList } from "../../src/components/book-list";
+import { Contents } from "../../src/components/contents";
 import { ExternalIcon } from "../../src/components/icons";
 import { Layout } from "../../src/components/layout";
 import { Press } from "../../src/components/press";
 import { SEO } from "../../src/components/seo";
 import { BASE_URL } from "../../src/config";
-import { type Book, books } from "../../src/data";
+import { type Book, type BookLink, bookLinks, books } from "../../src/data";
 import {
   PERSON_ID,
   WEBSITE_ID,
@@ -50,12 +52,13 @@ const sanitize = (html: string): string =>
 
 type Props = {
   book: Book;
+  others: BookLink[];
   // Sanitized at build time, so that the browser does not download the sanitizer
   summaryHtml: string[];
   noteHtml: string | null;
 };
 
-const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
+const Page: NextPage<Props> = ({ book, others, summaryHtml, noteHtml }) => {
   const router = useRouter();
 
   // Initialize page from URL query param
@@ -69,6 +72,14 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
   })();
 
   const [numPages, setNumPages] = useState(1);
+  const readerRef = useRef<HTMLElement>(null);
+
+  const showReader = () => {
+    readerRef.current?.scrollIntoView({ block: "start" });
+    // The keyboard goes on from the reader, not from the table of contents
+    readerRef.current?.focus({ preventScroll: true });
+  };
+
   const plainDescription = book.summary
     .replace(/<[^>]*>/g, " ")
     .replace(/\s+/g, " ")
@@ -181,7 +192,12 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
 
         <div className={styles.columns} data-no-reader={!book.path || undefined}>
           {book.path ? (
-            <div className={styles.reader}>
+            <section
+              ref={readerRef}
+              className={styles.reader}
+              aria-label="Lecture du livre"
+              tabIndex={-1}
+            >
               {/* The first page of each PDF is its cover: this picture stands in for
                   it, behind the sheet, for the seconds the reader needs to start */}
               {pageNumber === 1 && (
@@ -203,7 +219,7 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
                 onLoadSuccess={onDocumentLoadSuccess}
                 onPageChange={onPageChange}
               />
-            </div>
+            </section>
           ) : (
             <Image
               src={book.cover.source}
@@ -231,7 +247,12 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
                 />
               </>
             )}
-            {!book.path && (
+            {book.path ? (
+              <p className={styles.question}>
+                Une question sur ce livre&nbsp;?{" "}
+                <NextLink href="/contact">&Eacute;crivez-moi</NextLink>.
+              </p>
+            ) : (
               <>
                 <h2>Se procurer le livre</h2>
                 <p>
@@ -245,7 +266,15 @@ const Page: NextPage<Props> = ({ book, summaryHtml, noteHtml }) => {
           </div>
         </div>
 
+        {book.contents && (
+          <Contents
+            href={`/ouvrages/${book.key}`}
+            sections={book.contents}
+            onOpen={showReader}
+          />
+        )}
         {book.images.length > 0 && <Press images={book.images} />}
+        <BookList title="Mes autres ouvrages" books={others} />
       </Layout>
     </>
   );
@@ -265,6 +294,7 @@ export async function getStaticProps(context: GetStaticPropsContext) {
   return {
     props: {
       book,
+      others: bookLinks.filter(({ key }) => key !== book.key),
       summaryHtml: book.summary
         .split(/<br\s*\/?>/)
         .map((part) => sanitize(part.trim())),

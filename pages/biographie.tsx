@@ -1,6 +1,9 @@
 import type { NextPage } from "next";
+import NextLink from "next/link";
+import { BookList } from "../src/components/book-list";
 import { Layout } from "../src/components/layout";
 import { BASE_URL } from "../src/config";
+import { type BookLink, bookLinks } from "../src/data";
 import { SEO } from "../src/components/seo";
 import {
 	personSchema,
@@ -20,7 +23,9 @@ const paragraphs = [
 	"Dans un quatrième ouvrage, « L'Homme et son devenir : trois siècles de notes prises en Auvergne et ailleurs », il puise dans des archives notariales sur l'Auvergne des XVIIe, XVIIIe et XIXe siècles, ainsi que dans diverses décisions de conseils municipaux du XIXe et début du XXe siècle. Plusieurs thèmes y sont abordés : l'Ancien Régime, la Révolution, l'industrialisation, le travail de la vigne, l'enseignement religieux et laïque, les deux guerres mondiales, mais aussi la condition de la femme d'hier à aujourd'hui et sa lente mais progressive indépendance. Le XXIe siècle n'est pas oublié, avec le terrorisme, l'écologie, l'exploitation des enfants, ainsi que les conflits contemporains, notamment l'invasion de l'Ukraine par la Russie.",
 ];
 
-const Page: NextPage = () => {
+type Props = { books: BookLink[] };
+
+const Page: NextPage<Props> = ({ books }) => {
 	return (
 		<>
 			<SEO
@@ -53,11 +58,20 @@ const Page: NextPage = () => {
 						{paragraphs.map((text, i) => (
 							<p key={i}>{frenchTypography(text)}</p>
 						))}
+						<BookList title="Ses ouvrages" books={books} />
+						<p className="aside">
+							Une question sur ses livres&nbsp;?{" "}
+							<NextLink href="/contact">Contactez Michel Golfier</NextLink>.
+						</p>
 					</div>
 				</div>
 			</Layout>
 		</>
 	);
 };
+
+export async function getStaticProps(): Promise<{ props: Props }> {
+	return { props: { books: bookLinks } };
+}
 
 export default Page;

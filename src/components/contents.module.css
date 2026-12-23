@@ -1,0 +1,41 @@
+.contents {
+  margin-top: clamp(3rem, 7vw, 5rem);
+}
+
+.contents h2 {
+  margin-bottom: 1rem;
+}
+
+.list {
+  columns: 22rem 2;
+  column-gap: 4rem;
+}
+
+.list li {
+  break-inside: avoid;
+  border-bottom: 1px solid var(--line);
+}
+
+.section {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: 2.75rem;
+  padding-block: 0.5rem;
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.section:hover .title {
+  color: var(--rubric);
+  text-decoration: underline;
+}
+
+.pages {
+  flex: none;
+  font-size: 1rem;
+  font-variant-numeric: lining-nums tabular-nums;
+  color: var(--ink-soft);
+}
