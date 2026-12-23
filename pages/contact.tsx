@@ -1,21 +1,11 @@
-import {
-  Box,
-  Button,
-  FormControl,
-  FormErrorMessage,
-  FormLabel,
-  Input,
-  Text,
-  Textarea,
-  useToast,
-} from "@chakra-ui/react";
 import type { NextPage } from "next";
 import { Layout } from "../src/components/layout";
-import { Formik, Form, Field } from "formik";
+import { Formik, type FormikHelpers, type FormikProps } from "formik";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
 import * as Yup from "yup";
 import { useRef, useState } from "react";
+import { Toast, type ToastMessage } from "../src/components/toast";
 import { BASE_URL } from "../src/config";
 import { SEO } from "../src/components/seo";
 import {
@@ -25,6 +15,7 @@ import {
   websiteSchema,
 } from "../src/utils/jsonld";
 import { LINK_ERROR_MESSAGE, containsLink } from "../src/utils/spam";
+import styles from "../styles/contact.module.css";
 
 // Inlined at build time
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -60,6 +51,54 @@ type FormValues = {
   website: string;
 };
 
+// In the order of the page
+const FIELDS = [
+  { name: "name", label: "Nom", placeholder: "Votre nom", autoComplete: "name" },
+  {
+    name: "email",
+    label: "Email",
+    placeholder: "Votre email",
+    autoComplete: "email",
+    type: "email",
+  },
+  { name: "message", label: "Message", placeholder: "Votre message" },
+] as const;
+
+type FieldProps = {
+  field: (typeof FIELDS)[number];
+  form: FormikProps<FormValues>;
+};
+
+function TextField({ field, form }: FieldProps) {
+  const { name, label, ...attributes } = field;
+  const error = form.touched[name] ? form.errors[name] : undefined;
+  const props = {
+    ...form.getFieldProps(name),
+    ...attributes,
+    id: name,
+    className: styles.input,
+    "aria-required": true,
+    "aria-invalid": error ? true : undefined,
+    "aria-describedby": error ? `${name}-error` : undefined,
+  };
+
+  return (
+    <div className={styles.field}>
+      <label htmlFor={name}>{label}</label>
+      {name === "message" ? (
+        <textarea {...props} rows={8} />
+      ) : (
+        <input {...props} />
+      )}
+      {error && (
+        <p id={`${name}-error`} className={styles.error}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
+
 enum Status {
   SUCCESS,
   ERROR,
@@ -76,7 +115,7 @@ const Page: NextPage = () => {
   );
   const turnstileRef = useRef<TurnstileInstance>(null);
   const turnstileToken = useRef<string | null>(null);
-  const toast = useToast();
+  const [toast, setToast] = useState<ToastMessage | null>(null);
 
   const onVerificationSuccess = (token: string): void => {
     turnstileToken.current = token;
@@ -88,7 +127,10 @@ const Page: NextPage = () => {
     setVerificationMessage(VERIFICATION_FAILED_MESSAGE);
   };
 
-  const onSubmit = async (values: FormValues, actions: any): Promise<void> => {
+  const onSubmit = async (
+    values: FormValues,
+    actions: FormikHelpers<FormValues>
+  ): Promise<void> => {
     setStatus(Status.IDLE);
     setApiError(null);
 
@@ -113,13 +155,9 @@ const Page: NextPage = () => {
 
       if (response.ok) {
         setStatus(Status.SUCCESS);
-        toast({
+        setToast({
           title: "Message envoyé !",
           description: "Merci pour votre message. Je vous répondrai bientôt.",
-          status: "success",
-          duration: 5000,
-          isClosable: true,
-          position: "top",
         });
         actions.resetForm();
       } else {
@@ -132,15 +170,11 @@ const Page: NextPage = () => {
     } catch (error) {
       setStatus(Status.ERROR);
       setApiError(errorMessage);
-      toast({
+      setToast({
         title: "Erreur",
         description:
           errorMessage ??
           "Une erreur est survenue lors de l'envoi. Veuillez réessayer.",
-        status: "error",
-        duration: 5000,
-        isClosable: true,
-        position: "top",
       });
     } finally {
       // A token can only be used once
@@ -175,145 +209,92 @@ const Page: NextPage = () => {
         ]}
       />
       <Layout>
-        {/* Page title */}
-        <Box textAlign="center" mb={10}>
-          <Text
-            as="h1"
-            fontFamily="heading"
-            fontWeight="700"
-            fontSize={{ base: "3xl", md: "4xl" }}
-            color="brand.800"
-            fontStyle="italic"
-          >
-            Contact
-          </Text>
-          <Box display="flex" alignItems="center" justifyContent="center" my={4}>
-            <Box flex={1} maxW="60px" h="1px" bg="brand.300" />
-            <Text mx={4} color="brand.400" fontSize="lg">&#9671;</Text>
-            <Box flex={1} maxW="60px" h="1px" bg="brand.300" />
-          </Box>
-          <Text fontSize="md" color="warmGray.600" fontStyle="italic">
-            N&rsquo;hésitez pas à me contacter pour toute question sur mes ouvrages.
-          </Text>
-        </Box>
+        <div className="split">
+          <div className="split-title">
+            <h1>Contact</h1>
+            <p className="lede">
+              N&rsquo;hésitez pas à me contacter pour toute question sur mes ouvrages.
+            </p>
+          </div>
 
-        <Box maxW="600px" mx="auto">
-        <Formik
-          onSubmit={onSubmit}
-          initialValues={initialValues}
-          validationSchema={FormSchema}
-        >
-          {props => (
-            <Form>
-              <Field name="name">
-                {({ field, form }: any) => (
-                  <FormControl
-                    isInvalid={form.errors.name && form.touched.name}
-                    mt={4}
-                  >
-                    <FormLabel htmlFor="name">Nom</FormLabel>
-                    <Input {...field} id="name" placeholder="Votre nom" />
-                    <FormErrorMessage>{form.errors.name}</FormErrorMessage>
-                  </FormControl>
-                )}
-              </Field>
-              <Field name="email">
-                {({ field, form }: any) => (
-                  <FormControl
-                    isInvalid={form.errors.email && form.touched.email}
-                    mt={4}
-                  >
-                    <FormLabel htmlFor="email">Email</FormLabel>
-                    <Input {...field} id="email" placeholder="Votre email" />
-                    <FormErrorMessage>{form.errors.email}</FormErrorMessage>
-                  </FormControl>
-                )}
-              </Field>
-              <Field name="message">
-                {({ field, form }: any) => (
-                  <FormControl
-                    isInvalid={form.errors.message && form.touched.message}
-                    mt={4}
-                  >
-                    <FormLabel htmlFor="message">Message</FormLabel>
-                    <Textarea
-                      {...field}
-                      id="message"
-                      placeholder="Votre message"
-                    />
-                    <FormErrorMessage>{form.errors.message}</FormErrorMessage>
-                  </FormControl>
-                )}
-              </Field>
-              <Field name="website">
-                {({ field }: any) => (
-                  <Box
-                    position="absolute"
-                    left="-9999px"
-                    aria-hidden="true"
-                    tabIndex={-1}
-                  >
-                    <Input
-                      {...field}
-                      type="text"
-                      id="website"
-                      name="website"
-                      autoComplete="off"
-                      tabIndex={-1}
-                    />
-                  </Box>
-                )}
-              </Field>
-              {TURNSTILE_SITE_KEY && (
-                <Box mt={8}>
-                  <Turnstile
-                    ref={turnstileRef}
-                    siteKey={TURNSTILE_SITE_KEY}
-                    options={{ language: "fr", theme: "light", size: "flexible" }}
-                    scriptOptions={{ onError: onVerificationError }}
-                    onSuccess={onVerificationSuccess}
-                    onError={onVerificationError}
-                    onUnsupported={onVerificationError}
-                    onExpire={() => {
-                      turnstileToken.current = null;
-                    }}
-                  />
-                </Box>
-              )}
-              {verificationMessage && (
-                <Text mt={4} color="red.600" fontWeight="600" role="alert">
-                  {verificationMessage}
-                </Text>
-              )}
-              <Button
-                mt={8}
-                isLoading={props.isSubmitting}
-                type="submit"
-                name="Envoyer un message"
-                aria-label="Envoyer un message"
+          <Formik
+            onSubmit={onSubmit}
+            initialValues={initialValues}
+            validationSchema={FormSchema}
+          >
+            {(form) => (
+              <form
+                className={styles.form}
+                noValidate
+                onSubmit={async (event) => {
+                  event.preventDefault();
+                  if (form.isSubmitting) return;
+                  const errors = await form.validateForm();
+                  const firstInvalid = FIELDS.find(({ name }) => errors[name]);
+                  if (firstInvalid) {
+                    document.getElementById(firstInvalid.name)?.focus();
+                  }
+                  await form.submitForm();
+                }}
               >
-                Envoyer mon message
-              </Button>
-              {status === Status.SUCCESS && (
-                <Box mt={4}>
-                  <Text color="green.600" fontWeight="600">
+                {FIELDS.map((field) => (
+                  <TextField key={field.name} field={field} form={form} />
+                ))}
+                {/* Honeypot: people never see this field, robots fill it in */}
+                <div className={styles.honeypot} aria-hidden="true">
+                  <input
+                    {...form.getFieldProps("website")}
+                    type="text"
+                    id="website"
+                    autoComplete="off"
+                    tabIndex={-1}
+                  />
+                </div>
+                {TURNSTILE_SITE_KEY && (
+                  <div className={styles.verification}>
+                    <Turnstile
+                      ref={turnstileRef}
+                      siteKey={TURNSTILE_SITE_KEY}
+                      options={{ language: "fr", theme: "light", size: "flexible" }}
+                      scriptOptions={{ onError: onVerificationError }}
+                      onSuccess={onVerificationSuccess}
+                      onError={onVerificationError}
+                      onUnsupported={onVerificationError}
+                      onExpire={() => {
+                        turnstileToken.current = null;
+                      }}
+                    />
+                  </div>
+                )}
+                {verificationMessage && (
+                  <p className={styles.error} role="alert">
+                    {verificationMessage}
+                  </p>
+                )}
+                <button
+                  type="submit"
+                  className={`button ${styles.send}`}
+                  disabled={form.isSubmitting}
+                >
+                  Envoyer mon message
+                </button>
+                {status === Status.SUCCESS && (
+                  <p className={styles.success}>
                     Votre message a bien été envoyé, je vous répondrai dans les
                     plus brefs délais.
-                  </Text>
-                </Box>
-              )}
-              {status === Status.ERROR && (
-                <Box mt={4}>
-                  <Text color="red.600" fontWeight="600" role="alert">
+                  </p>
+                )}
+                {status === Status.ERROR && (
+                  <p className={styles.error} role="alert">
                     {apiError ??
                       "Une erreur est survenue lors de l'envoi de votre message, veuillez réessayer plus tard."}
-                  </Text>
-                </Box>
-              )}
-            </Form>
-          )}
-        </Formik>
-        </Box>
+                  </p>
+                )}
+              </form>
+            )}
+          </Formik>
+        </div>
+        <Toast message={toast} onClose={() => setToast(null)} />
       </Layout>
     </>
   );

@@ -1,0 +1,69 @@
+.form {
+  position: relative;
+  display: grid;
+  gap: 1.5rem;
+  max-width: 36rem;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-weight: 600;
+}
+
+.input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--control);
+  border-radius: 2px;
+  background: #fff;
+}
+
+textarea.input {
+  line-height: 1.5;
+  resize: vertical;
+}
+
+.input::placeholder {
+  color: #756757;
+  opacity: 1;
+}
+
+.input:focus-visible {
+  border-color: var(--ink);
+  outline-offset: 0;
+}
+
+.input[aria-invalid] {
+  border: 2px solid var(--rubric);
+}
+
+.error {
+  font-weight: 600;
+  color: var(--rubric);
+}
+
+.field .error {
+  margin-top: 0.4rem;
+}
+
+.success {
+  font-weight: 600;
+  color: #2c5a2e;
+}
+
+.honeypot {
+  position: absolute;
+  left: -9999px;
+}
+
+/* Room of the widget, so that the button does not move when it appears. */
+.verification {
+  min-height: 65px;
+}
+
+.send {
+  justify-self: start;
+}
