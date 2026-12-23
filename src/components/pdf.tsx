@@ -135,6 +135,16 @@ const BookReader = ({
       ) {
         return;
       }
+      // An enlarged page wider than the screen has to be moved sideways first
+      const pane = zoomRef.current;
+      if (
+        pane &&
+        pane.scrollWidth > pane.clientWidth &&
+        event.target instanceof Node &&
+        pane.contains(event.target)
+      ) {
+        return;
+      }
       if (event.key === "ArrowRight") {
         event.preventDefault();
         changePage(pageNumber + 1);
