@@ -78,21 +78,21 @@ export function SEO({
       ])}
 
       {profile && [
-        <meta key="pf-fn" property="og:profile:first_name" content={profile.firstName} />,
-        <meta key="pf-ln" property="og:profile:last_name" content={profile.lastName} />,
-        <meta key="pf-g" property="og:profile:gender" content="male" />,
-        <meta key="pf-u" property="og:profile:username" content="michelgolfier" />,
+        <meta key="pf-fn" property="profile:first_name" content={profile.firstName} />,
+        <meta key="pf-ln" property="profile:last_name" content={profile.lastName} />,
+        <meta key="pf-g" property="profile:gender" content="male" />,
+        <meta key="pf-u" property="profile:username" content="michelgolfier" />,
       ]}
 
       {book && [
         ...(book.releaseDate
-          ? [<meta key="bk-date" property="og:book:release_date" content={book.releaseDate} />]
+          ? [<meta key="bk-date" property="book:release_date" content={book.releaseDate} />]
           : []),
         ...(book.isbn
-          ? [<meta key="bk-isbn" property="og:book:isbn" content={book.isbn} />]
+          ? [<meta key="bk-isbn" property="book:isbn" content={book.isbn} />]
           : []),
         ...(book.tags?.map((tag, i) => (
-          <meta key={`bk-tag-${i}`} property="og:book:tag" content={tag} />
+          <meta key={`bk-tag-${i}`} property="book:tag" content={tag} />
         )) || []),
       ]}
 

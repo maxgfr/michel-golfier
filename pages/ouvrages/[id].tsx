@@ -116,7 +116,7 @@ const Page: NextPage<{ book: Book }> = ({ book }) => {
             url: `${BASE_URL}/ouvrages/${book.key}`,
             author: { "@id": PERSON_ID },
             publisher: { "@id": PERSON_ID },
-            bookFormat: "EBook",
+            bookFormat: "https://schema.org/EBook",
             datePublished: book.datePublished,
             description: plainDescription,
             image: `${BASE_URL}${book.cover.source}`,
