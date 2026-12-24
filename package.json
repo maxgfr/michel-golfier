@@ -8,6 +8,7 @@
     "lint": "eslint .",
     "analyze": "ANALYZE=true pnpm build",
     "typecheck": "tsc --noEmit",
+    "test": "node --test",
     "og:image": "node scripts/generate-og-image.js"
   },
   "dependencies": {

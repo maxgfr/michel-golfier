@@ -11,8 +11,9 @@ export function looksLikeSpam(text: string): boolean {
     return true;
   }
   
-  // Abnormal upper/lower case ratio (frequent alternation)
-  const upperLowerAlternations = (text.match(/[a-z][A-Z]|[A-Z][a-z]/g) || []).length;
+  // Abnormal upper/lower case ratio (frequent alternation). The capital that starts
+  // a word does not count: "Al De La Cruz" is a name.
+  const upperLowerAlternations = (text.match(/[a-z][A-Z]|\B[A-Z][a-z]/g) || []).length;
   if (text.length > 10 && upperLowerAlternations > text.length * 0.3) {
     return true;
   }
