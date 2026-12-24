@@ -1,4 +1,6 @@
-import { useCallback, useRef, useState } from "react";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import NextLink from "next/link";
 import xss, { whiteList } from "xss";
@@ -10,9 +12,11 @@ import { Contents } from "../../src/components/contents";
 import { ExternalIcon } from "../../src/components/icons";
 import { Layout } from "../../src/components/layout";
 import { Press } from "../../src/components/press";
+import { ScannedReader } from "../../src/components/scanned-reader";
 import { SEO } from "../../src/components/seo";
 import { BASE_URL } from "../../src/config";
 import { type Book, type BookLink, bookLinks, books } from "../../src/data";
+import { type BookPages, pageFromQuery } from "../../src/utils/book-pages";
 import {
   PERSON_ID,
   WEBSITE_ID,
@@ -25,7 +29,8 @@ import { frenchTypography } from "../../src/utils/text";
 import styles from "../../styles/book-page.module.css";
 import readerStyles from "../../src/components/pdf.module.css";
 
-const BookReader = dynamic(() => import("../../src/components/pdf"), {
+// Not loaded with the page: PDF.js is of no use to the books shown as images
+const PdfReader = dynamic(() => import("../../src/components/pdf"), {
   ssr: false,
   // Same box as the page of the book, so that nothing moves when it arrives
   loading: ({ error, retry }) => (
@@ -56,25 +61,29 @@ type Props = {
   // Sanitized at build time, so that the browser does not download the sanitizer
   summaryHtml: string[];
   noteHtml: string | null;
+  // Only for the scanned books, and only once their images are made
+  pages: BookPages | null;
 };
 
-const Page: NextPage<Props> = ({ book, others, summaryHtml, noteHtml }) => {
+const Page: NextPage<Props> = ({
+  book,
+  others,
+  summaryHtml,
+  noteHtml,
+  pages,
+}) => {
   const router = useRouter();
 
-  // Initialize page from URL query param
-  const pageNumber = (() => {
-    const q = router.query.page;
-    if (typeof q === "string") {
-      const n = parseInt(q, 10);
-      if (n >= 1) return n;
-    }
-    return 1;
-  })();
-
-  // Next.js keeps this page from one book to the next: the count is only good for
-  // the book it was read from
-  const [counted, setCounted] = useState({ key: book.key, numPages: 1 });
-  const numPages = counted.key === book.key ? counted.numPages : 1;
+  // Next.js keeps this page from one book to the next: what was learnt about a book
+  // is only good for that one
+  const [counted, setCounted] = useState({ key: "", numPages: 1 });
+  const [failedKey, setFailedKey] = useState("");
+  // The PDF is there for the browsers that cannot show the images
+  const images = failedKey === book.key ? null : pages;
+  const count = counted.key === book.key ? counted.numPages : pages?.count;
+  const numPages = count ?? 1;
+  const asked = pageFromQuery(router.query.page);
+  const pageNumber = count ? Math.min(asked, count) : asked;
   const readerRef = useRef<HTMLElement>(null);
 
   const showReader = () => {
@@ -91,14 +100,10 @@ const Page: NextPage<Props> = ({ book, others, summaryHtml, noteHtml }) => {
   const onDocumentLoadSuccess = useCallback(
     ({ numPages: n }: { numPages: number }) => {
       setCounted({ key: book.key, numPages: n });
-      // Clamp initial page if it exceeds actual page count
-      if (pageNumber > n) {
-        const url = `/ouvrages/${book.key}?page=${n}`;
-        router.replace(url, undefined, { shallow: true });
-      }
     },
-    [pageNumber, book.key, router]
+    [book.key]
   );
+  const onImageFailure = useCallback(() => setFailedKey(book.key), [book.key]);
 
   const onPageChange = useCallback(
     (page: number) => {
@@ -108,6 +113,11 @@ const Page: NextPage<Props> = ({ book, others, summaryHtml, noteHtml }) => {
     },
     [book.key, router]
   );
+
+  // An address beyond the last page opens the last one
+  useEffect(() => {
+    if (asked > pageNumber) onPageChange(pageNumber);
+  }, [asked, pageNumber, onPageChange]);
 
   return (
     <>
@@ -201,28 +211,41 @@ const Page: NextPage<Props> = ({ book, others, summaryHtml, noteHtml }) => {
               aria-label="Lecture du livre"
               tabIndex={-1}
             >
-              {/* The first page of each PDF is its cover: this picture stands in for
-                  it, behind the sheet, for the seconds the reader needs to start */}
-              {pageNumber === 1 && (
-                <Image
-                  src={book.cover.source}
-                  alt=""
-                  width={book.cover.width}
-                  height={book.cover.height}
-                  sizes="(min-width: 62rem) 640px, 92vw"
-                  preload
-                  fetchPriority="high"
-                  className={styles.standIn}
+              {images ? (
+                <ScannedReader
+                  key={book.key}
+                  title={book.title}
+                  pages={images}
+                  pageNumber={pageNumber}
+                  onPageChange={onPageChange}
+                  onFailure={onImageFailure}
                 />
+              ) : (
+                <>
+                  {/* The first page of each PDF is its cover: this picture stands in for
+                      it, behind the sheet, for the seconds the reader needs to start */}
+                  {pageNumber === 1 && (
+                    <Image
+                      src={book.cover.source}
+                      alt=""
+                      width={book.cover.width}
+                      height={book.cover.height}
+                      sizes="(min-width: 62rem) 640px, 92vw"
+                      preload
+                      fetchPriority="high"
+                      className={styles.standIn}
+                    />
+                  )}
+                  <PdfReader
+                    key={book.key}
+                    path={book.path}
+                    pageNumber={pageNumber}
+                    numPages={numPages}
+                    onLoadSuccess={onDocumentLoadSuccess}
+                    onPageChange={onPageChange}
+                  />
+                </>
               )}
-              <BookReader
-                key={book.key}
-                path={book.path}
-                pageNumber={pageNumber}
-                numPages={numPages}
-                onLoadSuccess={onDocumentLoadSuccess}
-                onPageChange={onPageChange}
-              />
             </section>
           ) : (
             <Image
@@ -291,13 +314,27 @@ export async function getStaticPaths() {
   };
 }
 
+// Absent in development until a first build: the scanned books are then read as PDFs
+async function readBookPages(): Promise<Record<string, BookPages>> {
+  const manifest = path.join(process.cwd(), "public/book-pages/manifest.json");
+  try {
+    return JSON.parse(await readFile(manifest, "utf8"));
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};
+    throw error;
+  }
+}
+
 export async function getStaticProps(context: GetStaticPropsContext) {
   const book = books.find(({ key }) => key === context.params?.id);
   if (!book) return { notFound: true };
 
+  const pages = await readBookPages();
+
   return {
     props: {
       book,
+      pages: (book.path && pages[book.path]) || null,
       others: bookLinks.filter(({ key }) => key !== book.key),
       summaryHtml: book.summary
         .split(/<br\s*\/?>/)
