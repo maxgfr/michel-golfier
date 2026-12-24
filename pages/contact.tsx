@@ -159,7 +159,8 @@ const Page: NextPage = () => {
         }),
       });
 
-      if (response.ok) {
+      // What the API answers for a sent message: a maintenance page may be a 200
+      if (response.status === 201) {
         setStatus(Status.SUCCESS);
         setToast({
           title: "Message envoyé !",
