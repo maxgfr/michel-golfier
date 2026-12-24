@@ -71,7 +71,10 @@ const Page: NextPage<Props> = ({ book, others, summaryHtml, noteHtml }) => {
     return 1;
   })();
 
-  const [numPages, setNumPages] = useState(1);
+  // Next.js keeps this page from one book to the next: the count is only good for
+  // the book it was read from
+  const [counted, setCounted] = useState({ key: book.key, numPages: 1 });
+  const numPages = counted.key === book.key ? counted.numPages : 1;
   const readerRef = useRef<HTMLElement>(null);
 
   const showReader = () => {
@@ -87,7 +90,7 @@ const Page: NextPage<Props> = ({ book, others, summaryHtml, noteHtml }) => {
 
   const onDocumentLoadSuccess = useCallback(
     ({ numPages: n }: { numPages: number }) => {
-      setNumPages(n);
+      setCounted({ key: book.key, numPages: n });
       // Clamp initial page if it exceeds actual page count
       if (pageNumber > n) {
         const url = `/ouvrages/${book.key}?page=${n}`;
@@ -213,6 +216,7 @@ const Page: NextPage<Props> = ({ book, others, summaryHtml, noteHtml }) => {
                 />
               )}
               <BookReader
+                key={book.key}
                 path={book.path}
                 pageNumber={pageNumber}
                 numPages={numPages}
