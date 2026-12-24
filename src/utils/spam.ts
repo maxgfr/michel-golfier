@@ -53,9 +53,11 @@ const MESSAGING_LINK = new RegExp(
   "i"
 );
 
+const EMAIL_HOST = new RegExp(`[${LETTER_OR_DIGIT}]\\.[a-z]{2}`, "i");
+
 function isEmailAddress(token: string): boolean {
   const parts = token.split("@");
-  return parts.length === 2 && /[a-z0-9]\.[a-z]{2}/i.test(parts[1]);
+  return parts.length === 2 && EMAIL_HOST.test(parts[1]);
 }
 
 // E-mail addresses and links to michelgolfier.fr are allowed
