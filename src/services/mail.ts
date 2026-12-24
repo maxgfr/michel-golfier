@@ -1,6 +1,6 @@
 import nodemailer, { type Transporter } from "nodemailer";
 import { ContactBody } from "../../pages/api/contact";
-import { generateMailTemplate, removeHtmlTags } from "../utils/mail";
+import { generateMailTemplate, generateMailText } from "../utils/mail";
 
 export class MailService {
   private static instance: MailService;
@@ -37,7 +37,7 @@ export class MailService {
       // Answering the message answers its author
       replyTo: body.email,
       subject,
-      text: removeHtmlTags(html),
+      text: generateMailText(body.name, body.email, body.message),
       html,
     });
   }

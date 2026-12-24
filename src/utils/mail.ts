@@ -25,6 +25,10 @@ export const generateMailTemplate = (
   `;
 };
 
-export const removeHtmlTags = (html: string): string => {
-  return html.replace(/<\/?[^>]+(>|$)/g, "");
-};
+// Plain text has no markup to defuse: escaped, "<3" would be read as "&lt;3"
+export const generateMailText = (
+  name: string,
+  email: string,
+  message: string
+): string =>
+  `Nouveau message de votre site\n\nNom: ${name}\nEmail: ${email}\nMessage:\n\n${message}\n`;
