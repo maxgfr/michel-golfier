@@ -3,6 +3,10 @@ import { useRef, type CSSProperties, type ReactElement } from "react";
 import type { BookImage } from "../data";
 import styles from "./press.module.css";
 
+// Width of a clipping on a computer, as in press.module.css: a tall one is narrower
+const wideScreenWidth = ({ width, height }: BookImage) =>
+  Math.round(Math.min(760, (672 * width) / height, width));
+
 export function Press({ images }: { images: BookImage[] }): ReactElement {
   const strip = useRef<HTMLUListElement>(null);
 
@@ -79,7 +83,7 @@ export function Press({ images }: { images: BookImage[] }): ReactElement {
                 }
                 width={image.width}
                 height={image.height}
-                sizes="(min-width: 54rem) 760px, 88vw"
+                sizes={`(min-width: 54rem) ${wideScreenWidth(image)}px, 88vw`}
               />
             </a>
           </li>
