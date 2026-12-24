@@ -23,6 +23,9 @@
   gap: 1.5rem;
   overflow-x: auto;
   scroll-snap-type: x proximity;
+  /* The padding below: without it the strip scrolls by 4px as soon as it is there,
+     and Chrome then stops measuring the largest contentful paint of the page. */
+  scroll-padding-inline: 4px;
   scroll-behavior: smooth;
   padding: 4px 4px 1rem;
 }
