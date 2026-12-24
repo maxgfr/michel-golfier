@@ -42,3 +42,5 @@ TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 pnpm build
 pnpm start
 ```
+
+The build first draws the pages of the two scanned books as images, in `public/book-pages`. This takes a minute or more the first time; the result is kept in `.next/cache` until the PDFs change. `pnpm dev` does not need these images: without them, the books are read as PDFs. A new scanned book has to be added to the list in `scripts/render-book-pages.mjs`.

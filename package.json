@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "node scripts/render-book-pages.mjs && next build",
     "start": "next start",
     "lint": "eslint .",
     "analyze": "ANALYZE=true pnpm build",

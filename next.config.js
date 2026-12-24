@@ -72,6 +72,13 @@ const nextConfig = {
           },
         ],
       })),
+      // The name of the folder changes with the book
+      {
+        source: "/book-pages/:book/:page",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
       // The reader asks for its worker with the version of PDF.js in the address
       {
         source: "/static/scripts/pdf.worker.min.mjs",
